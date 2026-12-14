@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>דוגמה — shabbat-guard</title>
+  <!-- As early as possible in <head>, so nothing flashes before the closed screen. -->
+  <script src="../../dist/shabbat-guard.js" data-city="jerusalem" data-site-name="אתר לדוגמה"></script>
+  <style>body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.6}</style>
+</head>
+<body>
+  <h1>אתר לדוגמה</h1>
+  <p>בימי חול רואים את האתר כרגיל. בשבת ובחג מוצג מסך סגירה במקומו.</p>
+  <p><a href="?shabbat-guard-preview">תצוגה מקדימה של מסך הסגירה</a></p>
+  <pre id="status"></pre>
+  <script>
+    var s = ShabbatGuard.status();
+    var next = s.closed ? s : s.nextClosure;
+    document.getElementById('status').textContent =
+      (s.closed ? 'סגור עכשיו' : 'פתוח עכשיו') + '\nהסגירה הבאה: ' + new Date(next.closesAt).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem' }) +
+      '\nפתיחה: ' + new Date(next.opensAt).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem' });
+  </script>
+</body>
+</html>
