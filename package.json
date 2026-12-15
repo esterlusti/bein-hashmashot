@@ -4,16 +4,43 @@
   "description": "Closes a website on Shabbat and Jewish festivals, by the times in Israel. Browser overlay + server-side blocking (Netlify Edge, Cloudflare Workers, Next.js, Express). Zero dependencies.",
   "type": "module",
   "license": "MIT",
-  "keywords": ["shabbat", "sabbath", "israel", "jewish", "holidays", "netlify", "edge", "middleware"],
+  "keywords": [
+    "shabbat",
+    "sabbath",
+    "israel",
+    "jewish",
+    "holidays",
+    "netlify",
+    "edge",
+    "middleware"
+  ],
   "exports": {
     ".": "./src/core.js",
     "./server": "./src/server.js",
     "./browser": "./dist/shabbat-guard.js"
   },
-  "files": ["src", "dist", "examples", "README.md", "LICENSE"],
+  "files": [
+    "src",
+    "dist",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "serve": "node scripts/serve-test.mjs"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/esterlusti/shabbat-guard.git"
+  },
+  "homepage": "https://github.com/esterlusti/shabbat-guard#readme",
+  "bugs": {
+    "url": "https://github.com/esterlusti/shabbat-guard/issues"
+  }
 }

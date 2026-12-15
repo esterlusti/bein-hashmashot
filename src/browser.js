@@ -32,6 +32,7 @@ function readScriptOptions(script) {
     message: d.message,
     fonts: d.fonts,
     syncClock: d.syncClock,
+    syncUrl: d.syncUrl,
     manual: d.manual !== undefined,
   };
 }
@@ -178,8 +179,6 @@ function init(options = {}) {
   document.addEventListener('visibilitychange', recheck);
   window.addEventListener('pageshow', recheck);
   window.addEventListener('focus', recheck);
-  // Ask the server for the time with a HEAD request for this script itself: a
-  // small static file, not a second render of the page.
   if (sync) syncClock(options.syncUrl || location.href);
   return api;
 }
@@ -195,6 +194,11 @@ if (typeof window !== 'undefined' && !window.ShabbatGuard) {
   // Next.js and other loaders may insert the tag themselves; find it by name then.
   const script = document.currentScript || document.querySelector('script[src$="shabbat-guard.js"]');
   const opts = readScriptOptions(script);
-  if (script && script.src) opts.syncUrl = script.src.split('#')[0] + (script.src.includes('?') ? '&' : '?') + 'sync';
+  // Ask for the time with a HEAD request for this script itself when it is on
+  // the site's own domain. From a CDN the browser hides the Date header
+  // (cross-origin), so ask the page's own address instead.
+  if (!opts.syncUrl && script && script.src && new URL(script.src, location.href).origin === location.origin) {
+    opts.syncUrl = script.src.split('#')[0] + (script.src.includes('?') ? '&' : '?') + 'sync';
+  }
   if (!opts.manual) init(opts);
 }
