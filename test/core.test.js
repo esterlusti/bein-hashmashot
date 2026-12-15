@@ -102,5 +102,5 @@ test('closure ends exactly at opensAt', () => {
 test('custom coordinates and bad options', () => {
   assert.equal(getStatus(Date.parse('2026-12-19T10:00:00Z'), { latitude: 31.25, longitude: 34.79 }).closed, true);
   assert.throws(() => getStatus(Date.now(), { city: 'nowhere' }), /unknown city/);
-  assert.throws(() => getStatus(Date.now(), { closeBeforeSunset: -5 }), /zero or more/);
+  assert.throws(() => getStatus(Date.now(), { closeBeforeSunset: -5 }), /0 to 720 minutes/);
 });

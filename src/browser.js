@@ -10,12 +10,12 @@
 // This is the friendly half. A visitor who turns off JavaScript gets past it,
 // so pair it with the server-side guard (src/server.js) to truly close the site.
 
-import { createGuard, getStatus, CITIES, CLOSED_CSS, renderClosedMarkup } from './core.js';
+import { createGuard, getStatus, CITIES, CLOSED_CSS, renderClosedMarkup, fontUrl } from './core.js';
 
 const PREVIEW_PARAM = 'shabbat-guard-preview';
 const CHECK_EVERY_MS = 30000;
 
-const state = { guard: null, texts: {}, offset: 0, overlay: null, timer: null, preview: false };
+const state = { guard: null, texts: {}, offset: 0, overlay: null, markup: null, timer: null, preview: false };
 
 function readScriptOptions(script) {
   if (!script) return {};
@@ -30,6 +30,7 @@ function readScriptOptions(script) {
     siteName: d.siteName,
     title: d.title,
     message: d.message,
+    fonts: d.fonts,
     syncClock: d.syncClock,
     manual: d.manual !== undefined,
   };
@@ -39,76 +40,147 @@ function now() {
   return Date.now() + state.offset;
 }
 
-// The page underneath is display:none (see ensureStyle), so it can be neither
-// seen, clicked nor focused. Nothing is written to its elements: frameworks
-// such as React would see changed attributes as a hydration mismatch.
-function ensureStyle() {
+// The page underneath is display:none, so it can be neither seen, clicked nor
+// focused. Nothing is written to its elements: frameworks such as React would
+// see changed attributes as a hydration mismatch.
+const HOST_ID = 'shabbat-guard';
+
+function ensureDocumentStyle() {
   if (document.getElementById('sg-style')) return;
   const style = document.createElement('style');
   style.id = 'sg-style';
   style.textContent =
-    CLOSED_CSS +
-    'html.sg-on{overflow:hidden!important}html.sg-on body>*:not(.sg-closed){display:none!important}';
+    'html.sg-on{overflow:hidden!important}' +
+    `html.sg-on body>*:not(#${HOST_ID}){display:none!important}` +
+    `#${HOST_ID}{all:initial;position:fixed;inset:0;z-index:2147483647;display:block}`;
   (document.head || document.documentElement).appendChild(style);
+  // Fonts have to be loaded by the document; the shadow root then uses them.
+  const href = fontUrl(state.texts);
+  if (href) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    (document.head || document.documentElement).appendChild(link);
+  }
 }
 
 function show(status) {
-  ensureStyle();
+  ensureDocumentStyle();
   document.documentElement.classList.add('sg-on');
+  const markup = renderClosedMarkup(status, state.texts);
   const mount = () => {
     if (!state.overlay) {
-      state.overlay = document.createElement('div');
-      state.overlay.className = 'sg-closed';
-      document.body.appendChild(state.overlay);
+      // A shadow root keeps the site's own CSS away from the closed screen.
+      const host = document.createElement('div');
+      host.id = HOST_ID;
+      document.body.appendChild(host);
+      state.overlay = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
     }
-    state.overlay.innerHTML = renderClosedMarkup(status, state.texts);
+    // Re-render only when the text changes, so the stars don't start over.
+    if (state.markup !== markup) {
+      state.overlay.innerHTML = `<style>${CLOSED_CSS}</style>${markup}`;
+      state.markup = markup;
+    }
   };
   if (document.body) mount();
   else document.addEventListener('DOMContentLoaded', mount, { once: true });
 }
 
-function evaluate() {
+function hide() {
+  document.documentElement.classList.remove('sg-on');
+  const host = document.getElementById(HOST_ID);
+  if (host) host.remove();
+  state.overlay = null;
+  state.markup = null;
+}
+
+/**
+ * @param {boolean} [afterClockFix] the status changed because the clock was
+ *   corrected, not because time passed
+ */
+function evaluate(afterClockFix = false) {
   const status = state.guard.status(now());
   if (status.closed) {
     show(status);
   } else if (state.preview && status.nextClosure) {
     show({ closed: true, ...status.nextClosure });
   } else if (document.documentElement.classList.contains('sg-on')) {
-    // Shabbat is over. Reload so the visitor gets the real page (the server
-    // may have sent the closed page in its place). A little jitter spreads
-    // the load of every open tab.
-    setTimeout(() => location.reload(), Math.random() * 30000);
-    clearInterval(state.timer);
+    if (afterClockFix) {
+      // The visitor's own clock said "closed", the server's says "open": the
+      // page underneath is the real, fresh page, so just uncover it.
+      hide();
+    } else {
+      // Shabbat is over. Reload so the visitor gets a fresh page after the
+      // long pause. A little jitter spreads the load of every open tab.
+      clearInterval(state.timer);
+      setTimeout(() => location.reload(), Math.random() * 30000);
+    }
   }
 }
 
-async function syncClock() {
+// The offset between this device's clock and the server's is kept for a day,
+// so the next page starts with the corrected time instead of flashing (or
+// reloading) by the device's wrong clock.
+const OFFSET_KEY = 'shabbat-guard-offset';
+
+function loadOffset() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(OFFSET_KEY));
+    if (saved && Number.isFinite(saved.offset) && Math.abs(Date.now() - saved.at) < 86400000) return saved.offset;
+  } catch {
+    // No storage (private mode, blocked): start from the device clock.
+  }
+  return 0;
+}
+
+function saveOffset(offset) {
+  try {
+    localStorage.setItem(OFFSET_KEY, JSON.stringify({ offset, at: Date.now() }));
+  } catch {
+    // ignore
+  }
+}
+
+async function syncClock(url) {
   try {
     const sent = Date.now();
-    const res = await fetch(location.href, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' });
+    const res = await fetch(url, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' });
     const received = Date.now();
-    const server = Date.parse(res.headers.get('date'));
+    let server = Date.parse(res.headers.get('date'));
     if (!Number.isFinite(server)) return;
-    const offset = server - (sent + received) / 2;
+    // A cached response carries the Date of when it was made; Age says how old it is.
+    const age = Number(res.headers.get('age'));
+    if (age > 0) server += age * 1000;
+    const measured = server - (sent + received) / 2;
     // The Date header has 1-second precision; only correct real drift.
-    if (Math.abs(offset) > 60000) {
+    const offset = Math.abs(measured) > 60000 ? measured : 0;
+    saveOffset(offset);
+    if (offset !== state.offset) {
       state.offset = offset;
-      evaluate();
+      evaluate(true);
     }
   } catch {
-    // Offline or blocked: keep the local clock.
+    // Offline or blocked: keep the clock we have.
   }
 }
 
 function init(options = {}) {
   if (state.guard) return api;
   state.guard = createGuard(options);
-  state.texts = { siteName: options.siteName, title: options.title, message: options.message };
+  state.texts = { siteName: options.siteName, title: options.title, message: options.message, fonts: options.fonts };
   state.preview = new URLSearchParams(location.search).has(PREVIEW_PARAM);
+  const sync = options.syncClock !== false && options.syncClock !== 'false';
+  if (sync) state.offset = loadOffset();
   evaluate();
-  state.timer = setInterval(evaluate, CHECK_EVERY_MS);
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && evaluate());
-  if (options.syncClock !== false && options.syncClock !== 'false') syncClock();
+  state.timer = setInterval(() => evaluate(), CHECK_EVERY_MS);
+  const recheck = () => document.visibilityState !== 'hidden' && evaluate();
+  // Back from a background tab, a sleeping laptop or the back/forward cache.
+  document.addEventListener('visibilitychange', recheck);
+  window.addEventListener('pageshow', recheck);
+  window.addEventListener('focus', recheck);
+  // Ask the server for the time with a HEAD request for this script itself: a
+  // small static file, not a second render of the page.
+  if (sync) syncClock(options.syncUrl || location.href);
   return api;
 }
 
@@ -118,10 +190,11 @@ function status(at) {
 
 const api = { init, status, getStatus, CITIES };
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && !window.ShabbatGuard) {
   window.ShabbatGuard = api;
   // Next.js and other loaders may insert the tag themselves; find it by name then.
   const script = document.currentScript || document.querySelector('script[src$="shabbat-guard.js"]');
   const opts = readScriptOptions(script);
+  if (script && script.src) opts.syncUrl = script.src.split('#')[0] + (script.src.includes('?') ? '&' : '?') + 'sync';
   if (!opts.manual) init(opts);
 }

@@ -17,7 +17,7 @@ test('blocks pages with a 503 Hebrew page during Shabbat', async () => {
     const html = await res.text();
     assert.match(html, /שבת שלום/);
     assert.match(html, /אתר לדוגמה/);
-    assert.match(html, /במוצאי שבת בשעה \d\d:\d\d/);
+    assert.match(html, /במוצאי שבת בשעה <span class="sg-time">\d\d:\d\d<\/span>/);
   } finally {
     mock.timers.reset();
   }
@@ -39,14 +39,18 @@ test('API paths get JSON; excluded paths go through', async () => {
   }
 });
 
-test('weekday requests go through; preview shows the closed page', async () => {
+test('weekday requests go through; preview is off unless allowed, and can need a secret', async () => {
   mock.timers.enable({ apis: ['Date'], now: TUESDAY });
   try {
     const g = createServerGuard();
     assert.equal(g.handle(new Request('https://example.com/')), undefined);
-    const preview = g.handle(new Request('https://example.com/?shabbat-guard-preview'));
-    assert.equal(preview.status, 503);
-    assert.equal(createServerGuard({ allowPreview: false }).handle(new Request('https://example.com/?shabbat-guard-preview')), undefined);
+    assert.equal(g.handle(new Request('https://example.com/?shabbat-guard-preview')), undefined, 'off by default');
+    assert.equal(createServerGuard({ allowPreview: true }).handle(new Request('https://example.com/?shabbat-guard-preview')).status, 503);
+    const secret = createServerGuard({ allowPreview: 's3cret' });
+    assert.equal(secret.handle(new Request('https://example.com/?shabbat-guard-preview')), undefined);
+    assert.equal(secret.handle(new Request('https://example.com/?shabbat-guard-preview=nope')), undefined);
+    assert.equal(secret.handle(new Request('https://example.com/?shabbat-guard-preview=s3cret')).status, 503);
+    assert.equal(createServerGuard({ allowPreview: '' }).handle(new Request('https://example.com/?shabbat-guard-preview=')), undefined);
   } finally {
     mock.timers.reset();
   }
@@ -62,6 +66,64 @@ test('express middleware', () => {
     assert.equal(nextCalled, false);
     assert.equal(res.statusCode, 503);
     assert.match(res.body, /שבת שלום/);
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test('crawler files stay open; /api alone gets JSON; HEAD has no body', async () => {
+  mock.timers.enable({ apis: ['Date'], now: SHABBAT });
+  try {
+    const g = createServerGuard();
+    assert.equal(g.handle(new Request('https://example.com/robots.txt')), undefined);
+    assert.equal(g.handle(new Request('https://example.com/.well-known/security.txt')), undefined);
+    assert.equal(createServerGuard({ keepCrawlerFilesOpen: false }).handle(new Request('https://example.com/robots.txt')).status, 503);
+    const api = g.handle(new Request('https://example.com/api'));
+    const body = await api.json();
+    assert.equal(body.closed, true);
+    assert.equal(body.shabbat, true);
+    assert.deepEqual(body.festivals, []);
+    const head = g.handle(new Request('https://example.com/', { method: 'HEAD' }));
+    assert.equal(head.status, 503);
+    assert.equal(await head.text(), '');
+    const json = g.handle(new Request('https://example.com/page', { headers: { accept: 'application/json' } }));
+    assert.match(json.headers.get('content-type'), /json/);
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test('an exclude RegExp with the g flag matches every time', () => {
+  mock.timers.enable({ apis: ['Date'], now: SHABBAT });
+  try {
+    const g = createServerGuard({ exclude: [/^\/hooks/g] });
+    for (let i = 0; i < 4; i++) assert.equal(g.handle(new Request('https://example.com/hooks/x')), undefined, `call ${i}`);
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test('texts are escaped (no HTML injection through options)', async () => {
+  mock.timers.enable({ apis: ['Date'], now: SHABBAT });
+  try {
+    const g = createServerGuard({ siteName: '<img src=x onerror=alert(1)>', title: '"><script>x</script>', fonts: 'javascript:alert(1)' });
+    const html = await g.handle(new Request('https://example.com/')).text();
+    assert.ok(!html.includes('<img src=x'));
+    assert.ok(!html.includes('<script>x</script>'));
+    assert.ok(!html.includes('javascript:'));
+    assert.match(html, /fonts\.googleapis\.com/);
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test('the closed page reopens by the wall clock and can skip fonts', async () => {
+  mock.timers.enable({ apis: ['Date'], now: SHABBAT });
+  try {
+    const html = await createServerGuard({ fonts: false }).handle(new Request('https://example.com/')).text();
+    assert.match(html, /setInterval\(check,30000\)/);
+    assert.match(html, /addEventListener\('pageshow',check\)/);
+    assert.ok(!html.includes('fonts.googleapis.com'));
   } finally {
     mock.timers.reset();
   }

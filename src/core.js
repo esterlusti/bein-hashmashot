@@ -40,7 +40,14 @@ export function resolveOptions(options = {}) {
   const o = { ...DEFAULTS, ...stripUndefined(options) };
   let latitude = num(o.latitude);
   let longitude = num(o.longitude);
-  if (latitude === undefined || longitude === undefined) {
+  if ((latitude === undefined) !== (longitude === undefined)) {
+    throw new Error('shabbat-guard: give both latitude and longitude, or neither');
+  }
+  if (latitude !== undefined && !(latitude >= 29 && latitude <= 34 && longitude >= 34 && longitude <= 36)) {
+    // The calculation and the texts are for Israel; far from it the sun may not set at all.
+    throw new Error('shabbat-guard: latitude/longitude must be in Israel (29-34 N, 34-36 E)');
+  }
+  if (latitude === undefined) {
     const city = CITIES[String(o.city).toLowerCase()];
     if (!city) throw new Error(`shabbat-guard: unknown city "${o.city}"`);
     latitude = city.latitude;
@@ -48,8 +55,8 @@ export function resolveOptions(options = {}) {
   }
   const closeBeforeSunset = num(o.closeBeforeSunset);
   const openAfterSunset = num(o.openAfterSunset);
-  if (!(closeBeforeSunset >= 0) || !(openAfterSunset >= 0)) {
-    throw new Error('shabbat-guard: closeBeforeSunset and openAfterSunset must be zero or more minutes');
+  if (!(closeBeforeSunset >= 0 && closeBeforeSunset <= 720) || !(openAfterSunset >= 0 && openAfterSunset <= 720)) {
+    throw new Error('shabbat-guard: closeBeforeSunset and openAfterSunset must be 0 to 720 minutes');
   }
   return {
     latitude,
@@ -265,46 +272,81 @@ export function describeClosure(status, texts = {}) {
 
   const what = shabbat && festivals.length ? 'בשבת ובחג' : festivals.length ? 'בחג' : 'בשבת';
   // A plain Shabbat needs no date; a festival may end on a weekday, so name it.
-  const when = endsOnShabbat ? 'במוצאי שבת' : `במוצאי החג (${formatIsraelDate(opensAt)})`;
+  const reopenDate = endsOnShabbat ? null : formatIsraelDate(opensAt);
+  const reopenWhen = endsOnShabbat ? 'במוצאי שבת' : `במוצאי החג, ${reopenDate},`;
+  const reopenTime = formatIsraelTime(opensAt);
   return {
     title: texts.title || title,
     message: texts.message || `האתר סגור ${what}.`,
-    reopen: `נשוב לפעילות ${when} בשעה ${formatIsraelTime(opensAt)}.`,
+    reopenWhen,
+    reopenDate,
+    reopenTime,
+    reopen: `נשוב לפעילות ${reopenWhen} בשעה ${reopenTime}.`,
   };
 }
 
 const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+/**
+ * Frank Ruhl Libre — the classic Hebrew book face. Loaded only while the
+ * closed screen is shown. Pass `fonts: false` to load nothing (the screen then
+ * uses the visitor's own Hebrew serif), or a URL of your own stylesheet.
+ */
+export const FONT_CSS_URL = 'https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&display=swap';
+
+export function fontUrl(texts = {}) {
+  if (texts.fonts === false || texts.fonts === 'false') return null;
+  return typeof texts.fonts === 'string' && /^https?:\/\//.test(texts.fonts) ? texts.fonts : FONT_CSS_URL;
+}
+
+// The sky at the start of Shabbat: deep blue above, the last warm light low on
+// the horizon. Three stars come out one after another — three stars mark the
+// end of Shabbat, which is when the site opens again.
 export const CLOSED_CSS = `
-.sg-closed{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;
-  padding:24px;background:#fbf8f1;color:#2b2a26;direction:rtl;text-align:center;
-  font-family:"Frank Ruhl Libre","David Libre","Times New Roman",serif;overflow:auto}
+.sg-closed{all:initial;position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;
+  overflow:auto;box-sizing:border-box;padding:max(28px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));
+  direction:rtl;text-align:center;color:#F4EFE4;-webkit-font-smoothing:antialiased;
+  font-family:"Frank Ruhl Libre","David Libre",David,"Times New Roman",serif;
+  background:#1A2042 linear-gradient(180deg,#141A38 0%,#1F2750 38%,#3A3A68 64%,#6E5878 82%,#A9737A 94%,#C98C76 100%)}
 .sg-closed *{box-sizing:border-box}
-.sg-card{max-width:520px;width:100%;padding:48px 32px;border-top:3px solid #b08d3c;border-bottom:3px solid #b08d3c}
-.sg-candles{display:flex;justify-content:center;gap:22px;margin-bottom:28px}
-.sg-candle{width:10px;height:46px;background:#efe6d2;border-radius:2px;position:relative}
-.sg-candle::before{content:"";position:absolute;left:50%;top:-20px;width:12px;height:18px;margin-left:-6px;
-  background:radial-gradient(ellipse at 50% 70%,#ffd36b 0%,#f2a33a 55%,rgba(242,163,58,0) 72%);border-radius:50% 50% 45% 45%}
-.sg-title{margin:0 0 18px;font-size:clamp(30px,6vw,42px);font-weight:700;color:#3d3215;letter-spacing:.5px}
-.sg-site{margin:0 0 6px;font-size:15px;color:#8a7a52}
-.sg-text{margin:0 0 10px;font-size:20px;line-height:1.6}
-.sg-reopen{margin:18px 0 0;font-size:17px;line-height:1.6;color:#5a5340}
-@media (prefers-color-scheme:dark){.sg-closed{background:#1d1b16;color:#ece6d6}.sg-title{color:#f1dfae}
-  .sg-reopen{color:#c9c0a8}.sg-candle{background:#cfc5ad}}
+.sg-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sg-sky::after{content:"";position:absolute;inset:auto -20% -30% -20%;height:55%;
+  background:radial-gradient(ellipse at 50% 100%,rgba(240,176,112,.45) 0%,rgba(240,176,112,0) 65%)}
+.sg-star{position:absolute;fill:#F7E2AE;filter:drop-shadow(0 0 10px rgba(247,226,174,.8));opacity:0;
+  animation:sg-appear 1.4s cubic-bezier(.2,.7,.2,1) forwards}
+.sg-s1{width:clamp(26px,3.4vw,40px);height:clamp(26px,3.4vw,40px);top:13%;right:22%;animation-delay:.4s}
+.sg-s2{width:clamp(16px,2vw,24px);height:clamp(16px,2vw,24px);top:24%;left:17%;animation-delay:1.3s}
+.sg-s3{width:clamp(20px,2.6vw,30px);height:clamp(20px,2.6vw,30px);top:7%;left:42%;animation-delay:2.2s}
+@keyframes sg-appear{from{opacity:0;transform:scale(.3) rotate(-30deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sg-star{animation:none;opacity:1}}
+.sg-body{position:relative;margin:auto 0;max-width:34rem;padding-top:9vh}
+.sg-title{margin:0 0 .4em;font-weight:700;font-size:clamp(52px,12vw,104px);line-height:1.05;color:#FBF6EA;text-wrap:balance}
+.sg-text{margin:0;font-weight:400;font-size:clamp(20px,2.4vw,26px);line-height:1.6}
+.sg-reopen{margin:.5em 0 0;font-weight:400;font-size:clamp(17px,1.9vw,21px);line-height:1.7;color:#D3CFE3;text-wrap:balance}
+.sg-nb{white-space:nowrap}
+.sg-time{color:#F7E2AE;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sg-site{position:relative;margin:40px 0 0;font-weight:500;font-size:15px;line-height:1.4;color:#FBF6EA;opacity:.85}
 `;
 
-/** Inner markup of the closed screen (used by the browser overlay and the server page). */
+const STAR = (n) =>
+  `<svg class="sg-star sg-s${n}" viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z"/></svg>`;
+
+/** The closed screen's element (used by the browser overlay and the server page). */
 export function renderClosedMarkup(status, texts = {}) {
   const d = describeClosure(status, texts);
   const site = texts.siteName ? `<p class="sg-site">${escapeHtml(texts.siteName)}</p>` : '';
   return (
-    `<div class="sg-card" role="status">` +
-    `<div class="sg-candles" aria-hidden="true"><span class="sg-candle"></span><span class="sg-candle"></span></div>` +
-    site +
+    `<div class="sg-closed" dir="rtl" lang="he">` +
+    `<div class="sg-sky" aria-hidden="true">${STAR(1)}${STAR(2)}${STAR(3)}</div>` +
+    `<div class="sg-body" role="status">` +
     `<h1 class="sg-title">${escapeHtml(d.title)}</h1>` +
     `<p class="sg-text">${escapeHtml(d.message)}</p>` +
-    `<p class="sg-reopen">${escapeHtml(d.reopen)}</p>` +
+    `<p class="sg-reopen">נשוב לפעילות ${
+      d.reopenDate ? `במוצאי החג, <span class="sg-nb">${escapeHtml(d.reopenDate)}</span>,` : escapeHtml(d.reopenWhen)
+    } בשעה <span class="sg-time">${escapeHtml(d.reopenTime)}</span>.</p>` +
+    `</div>` +
+    site +
     `</div>`
   );
 }
@@ -312,20 +354,31 @@ export function renderClosedMarkup(status, texts = {}) {
 /** A complete HTML page for a closed status (served with HTTP 503). */
 export function renderClosedPage(status, texts = {}) {
   const d = describeClosure(status, texts);
+  const font = fontUrl(texts);
   // Reload a little after reopening; the jitter spreads the load of open tabs.
   const reloadIn = Math.max(0, status.opensAt - Date.now()) + 5000;
   return `<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#141A38">
 <title>${escapeHtml(texts.siteName ? `${d.title} | ${texts.siteName}` : d.title)}</title>
-<style>${CLOSED_CSS}</style>
+${font ? `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${escapeHtml(font)}">\n` : ''}<style>html,body{margin:0;background:#141A38}${CLOSED_CSS}</style>
 </head>
 <body>
-<div class="sg-closed">${renderClosedMarkup(status, texts)}</div>
-<script>setTimeout(function(){location.reload()},Math.min(${reloadIn}+Math.random()*60000,2147483647));</script>
+${renderClosedMarkup(status, texts)}
+<script>(function(){
+// Reopen by the wall clock, not one long timer: timers stall while a laptop
+// sleeps or a phone suspends the tab. A little jitter spreads the load.
+var at=Date.now()+${reloadIn}+Math.random()*60000;
+function check(){if(Date.now()>=at)location.reload()}
+setInterval(check,30000);
+document.addEventListener('visibilitychange',check);
+addEventListener('pageshow',check);
+addEventListener('focus',check);
+})();</script>
 </body>
 </html>`;
 }

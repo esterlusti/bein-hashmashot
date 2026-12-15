@@ -7,8 +7,9 @@ import { createServerGuard } from './shabbat-guard-server.js';
 const guard = createServerGuard({
   city: 'jerusalem',
   siteName: 'שם האתר',
-  // Paths that must keep working, e.g. a payment provider's webhook:
-  exclude: [],
+  // Paths that must keep working on Shabbat, e.g. a payment provider's webhook
+  // or an uptime monitor's health check:
+  exclude: ['/api/health'],
 });
 
 // Returning undefined lets the request continue to the site as usual.
@@ -18,6 +19,8 @@ export default function shabbatGuard(request) {
 
 export const config = {
   path: '/*',
-  // Static files need no check, and skipping them saves edge invocations.
-  excludedPath: ['/assets/*', '/_next/static/*', '/*.css', '/*.js', '/*.png', '/*.jpg', '/*.svg', '/*.woff2'],
+  // Static folders need no check, and skipping them saves edge invocations.
+  // Exclude whole folders rather than extensions: '/*.png' would also let a
+  // page route such as /report/x.png skip the guard.
+  excludedPath: ['/assets/*', '/_next/static/*', '/shabbat-guard.js'],
 };

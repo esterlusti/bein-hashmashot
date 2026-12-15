@@ -13,13 +13,19 @@ const PREVIEW_PARAM = 'shabbat-guard-preview';
  * @param {(string|RegExp)[]} [options.exclude] paths that stay open (prefix strings or RegExps), e.g. payment webhooks
  * @param {string} [options.siteName] shown on the closed page
  * @param {string} [options.title] / [options.message] override the closed page's texts
- * @param {boolean} [options.allowPreview=true] `?shabbat-guard-preview` shows the closed page any day
+ * @param {boolean|string} [options.allowPreview=false] lets `?shabbat-guard-preview` show the closed page any
+ *   day. `true` for anyone (handy while testing), or a secret: `?shabbat-guard-preview=<secret>`.
+ *   Off by default, so nobody can link a "closed" page of your site on a weekday.
+ * @param {boolean} [options.keepCrawlerFilesOpen=true] keep /robots.txt and /.well-known/* open: a 503
+ *   on robots.txt makes Google pause crawling the whole site.
  */
 export function createServerGuard(options = {}) {
   const guard = createGuard(options);
-  const exclude = (options.exclude || []).map((p) => (p instanceof RegExp ? p : String(p)));
-  const texts = { siteName: options.siteName, title: options.title, message: options.message };
-  const allowPreview = options.allowPreview !== false;
+  // A RegExp with the g or y flag keeps state between test() calls; copy it without them.
+  const exclude = (options.exclude || []).map((p) => (p instanceof RegExp ? new RegExp(p.source, p.flags.replace(/[gy]/g, '')) : String(p)));
+  if (options.keepCrawlerFilesOpen !== false) exclude.push('/robots.txt', '/.well-known');
+  const texts = { siteName: options.siteName, title: options.title, message: options.message, fonts: options.fonts };
+  const allowPreview = options.allowPreview ?? false;
 
   function isExcluded(pathname) {
     return exclude.some((p) => (typeof p === 'string' ? pathname === p || pathname.startsWith(p.endsWith('/') ? p : p + '/') : p.test(pathname)));
@@ -30,7 +36,8 @@ export function createServerGuard(options = {}) {
     if (isExcluded(url.pathname)) return null;
     const status = guard.status(now);
     if (status.closed) return status;
-    if (allowPreview && url.searchParams.has(PREVIEW_PARAM)) {
+    const preview = url.searchParams.get(PREVIEW_PARAM);
+    if (preview !== null && (allowPreview === true || (typeof allowPreview === 'string' && allowPreview && preview === allowPreview))) {
       return status.nextClosure && { closed: true, preview: true, ...status.nextClosure };
     }
     return null;
@@ -49,6 +56,8 @@ export function createServerGuard(options = {}) {
           error: 'closed_for_shabbat',
           closed: true,
           opensAt: new Date(status.opensAt).toISOString(),
+          shabbat: status.shabbat,
+          festivals: status.festivals,
         }),
       };
     }
@@ -72,7 +81,7 @@ export function createServerGuard(options = {}) {
 }
 
 function wantsJson(pathname, accept) {
-  if (pathname.startsWith('/api/') || pathname.startsWith('/.netlify/functions/')) return true;
+  if (pathname === '/api' || pathname.startsWith('/api/') || pathname.startsWith('/.netlify/functions/')) return true;
   return Boolean(accept && accept.includes('application/json') && !accept.includes('text/html'));
 }
 

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>browser test — wrong device clock</title>
+  <!-- ?local-date=ISO makes this page's clock (Date.now) read that time, like a device whose clock is wrong. -->
+  <script>
+    var wanted = new URLSearchParams(location.search).get('local-date');
+    if (wanted) {
+      var shift = Date.parse(wanted) - Date.now();
+      var realNow = Date.now.bind(Date);
+      Date.now = function () { return realNow() + shift; };
+    }
+  </script>
+  <script src="../../dist/shabbat-guard.js"></script>
+  <script>window.closedAtStart = document.documentElement.classList.contains('sg-on');</script>
+</head>
+<body><h1 id="content">תוכן האתר</h1></body>
+</html>

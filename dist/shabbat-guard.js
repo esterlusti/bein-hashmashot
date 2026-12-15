@@ -43,7 +43,14 @@ function resolveOptions(options = {}) {
   const o = { ...DEFAULTS, ...stripUndefined(options) };
   let latitude = num(o.latitude);
   let longitude = num(o.longitude);
-  if (latitude === undefined || longitude === undefined) {
+  if ((latitude === undefined) !== (longitude === undefined)) {
+    throw new Error('shabbat-guard: give both latitude and longitude, or neither');
+  }
+  if (latitude !== undefined && !(latitude >= 29 && latitude <= 34 && longitude >= 34 && longitude <= 36)) {
+    // The calculation and the texts are for Israel; far from it the sun may not set at all.
+    throw new Error('shabbat-guard: latitude/longitude must be in Israel (29-34 N, 34-36 E)');
+  }
+  if (latitude === undefined) {
     const city = CITIES[String(o.city).toLowerCase()];
     if (!city) throw new Error(`shabbat-guard: unknown city "${o.city}"`);
     latitude = city.latitude;
@@ -51,8 +58,8 @@ function resolveOptions(options = {}) {
   }
   const closeBeforeSunset = num(o.closeBeforeSunset);
   const openAfterSunset = num(o.openAfterSunset);
-  if (!(closeBeforeSunset >= 0) || !(openAfterSunset >= 0)) {
-    throw new Error('shabbat-guard: closeBeforeSunset and openAfterSunset must be zero or more minutes');
+  if (!(closeBeforeSunset >= 0 && closeBeforeSunset <= 720) || !(openAfterSunset >= 0 && openAfterSunset <= 720)) {
+    throw new Error('shabbat-guard: closeBeforeSunset and openAfterSunset must be 0 to 720 minutes');
   }
   return {
     latitude,
@@ -268,46 +275,81 @@ function describeClosure(status, texts = {}) {
 
   const what = shabbat && festivals.length ? 'בשבת ובחג' : festivals.length ? 'בחג' : 'בשבת';
   // A plain Shabbat needs no date; a festival may end on a weekday, so name it.
-  const when = endsOnShabbat ? 'במוצאי שבת' : `במוצאי החג (${formatIsraelDate(opensAt)})`;
+  const reopenDate = endsOnShabbat ? null : formatIsraelDate(opensAt);
+  const reopenWhen = endsOnShabbat ? 'במוצאי שבת' : `במוצאי החג, ${reopenDate},`;
+  const reopenTime = formatIsraelTime(opensAt);
   return {
     title: texts.title || title,
     message: texts.message || `האתר סגור ${what}.`,
-    reopen: `נשוב לפעילות ${when} בשעה ${formatIsraelTime(opensAt)}.`,
+    reopenWhen,
+    reopenDate,
+    reopenTime,
+    reopen: `נשוב לפעילות ${reopenWhen} בשעה ${reopenTime}.`,
   };
 }
 
 const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+/**
+ * Frank Ruhl Libre — the classic Hebrew book face. Loaded only while the
+ * closed screen is shown. Pass `fonts: false` to load nothing (the screen then
+ * uses the visitor's own Hebrew serif), or a URL of your own stylesheet.
+ */
+const FONT_CSS_URL = 'https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&display=swap';
+
+function fontUrl(texts = {}) {
+  if (texts.fonts === false || texts.fonts === 'false') return null;
+  return typeof texts.fonts === 'string' && /^https?:\/\//.test(texts.fonts) ? texts.fonts : FONT_CSS_URL;
+}
+
+// The sky at the start of Shabbat: deep blue above, the last warm light low on
+// the horizon. Three stars come out one after another — three stars mark the
+// end of Shabbat, which is when the site opens again.
 const CLOSED_CSS = `
-.sg-closed{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;
-  padding:24px;background:#fbf8f1;color:#2b2a26;direction:rtl;text-align:center;
-  font-family:"Frank Ruhl Libre","David Libre","Times New Roman",serif;overflow:auto}
+.sg-closed{all:initial;position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;
+  overflow:auto;box-sizing:border-box;padding:max(28px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));
+  direction:rtl;text-align:center;color:#F4EFE4;-webkit-font-smoothing:antialiased;
+  font-family:"Frank Ruhl Libre","David Libre",David,"Times New Roman",serif;
+  background:#1A2042 linear-gradient(180deg,#141A38 0%,#1F2750 38%,#3A3A68 64%,#6E5878 82%,#A9737A 94%,#C98C76 100%)}
 .sg-closed *{box-sizing:border-box}
-.sg-card{max-width:520px;width:100%;padding:48px 32px;border-top:3px solid #b08d3c;border-bottom:3px solid #b08d3c}
-.sg-candles{display:flex;justify-content:center;gap:22px;margin-bottom:28px}
-.sg-candle{width:10px;height:46px;background:#efe6d2;border-radius:2px;position:relative}
-.sg-candle::before{content:"";position:absolute;left:50%;top:-20px;width:12px;height:18px;margin-left:-6px;
-  background:radial-gradient(ellipse at 50% 70%,#ffd36b 0%,#f2a33a 55%,rgba(242,163,58,0) 72%);border-radius:50% 50% 45% 45%}
-.sg-title{margin:0 0 18px;font-size:clamp(30px,6vw,42px);font-weight:700;color:#3d3215;letter-spacing:.5px}
-.sg-site{margin:0 0 6px;font-size:15px;color:#8a7a52}
-.sg-text{margin:0 0 10px;font-size:20px;line-height:1.6}
-.sg-reopen{margin:18px 0 0;font-size:17px;line-height:1.6;color:#5a5340}
-@media (prefers-color-scheme:dark){.sg-closed{background:#1d1b16;color:#ece6d6}.sg-title{color:#f1dfae}
-  .sg-reopen{color:#c9c0a8}.sg-candle{background:#cfc5ad}}
+.sg-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sg-sky::after{content:"";position:absolute;inset:auto -20% -30% -20%;height:55%;
+  background:radial-gradient(ellipse at 50% 100%,rgba(240,176,112,.45) 0%,rgba(240,176,112,0) 65%)}
+.sg-star{position:absolute;fill:#F7E2AE;filter:drop-shadow(0 0 10px rgba(247,226,174,.8));opacity:0;
+  animation:sg-appear 1.4s cubic-bezier(.2,.7,.2,1) forwards}
+.sg-s1{width:clamp(26px,3.4vw,40px);height:clamp(26px,3.4vw,40px);top:13%;right:22%;animation-delay:.4s}
+.sg-s2{width:clamp(16px,2vw,24px);height:clamp(16px,2vw,24px);top:24%;left:17%;animation-delay:1.3s}
+.sg-s3{width:clamp(20px,2.6vw,30px);height:clamp(20px,2.6vw,30px);top:7%;left:42%;animation-delay:2.2s}
+@keyframes sg-appear{from{opacity:0;transform:scale(.3) rotate(-30deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sg-star{animation:none;opacity:1}}
+.sg-body{position:relative;margin:auto 0;max-width:34rem;padding-top:9vh}
+.sg-title{margin:0 0 .4em;font-weight:700;font-size:clamp(52px,12vw,104px);line-height:1.05;color:#FBF6EA;text-wrap:balance}
+.sg-text{margin:0;font-weight:400;font-size:clamp(20px,2.4vw,26px);line-height:1.6}
+.sg-reopen{margin:.5em 0 0;font-weight:400;font-size:clamp(17px,1.9vw,21px);line-height:1.7;color:#D3CFE3;text-wrap:balance}
+.sg-nb{white-space:nowrap}
+.sg-time{color:#F7E2AE;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sg-site{position:relative;margin:40px 0 0;font-weight:500;font-size:15px;line-height:1.4;color:#FBF6EA;opacity:.85}
 `;
 
-/** Inner markup of the closed screen (used by the browser overlay and the server page). */
+const STAR = (n) =>
+  `<svg class="sg-star sg-s${n}" viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z"/></svg>`;
+
+/** The closed screen's element (used by the browser overlay and the server page). */
 function renderClosedMarkup(status, texts = {}) {
   const d = describeClosure(status, texts);
   const site = texts.siteName ? `<p class="sg-site">${escapeHtml(texts.siteName)}</p>` : '';
   return (
-    `<div class="sg-card" role="status">` +
-    `<div class="sg-candles" aria-hidden="true"><span class="sg-candle"></span><span class="sg-candle"></span></div>` +
-    site +
+    `<div class="sg-closed" dir="rtl" lang="he">` +
+    `<div class="sg-sky" aria-hidden="true">${STAR(1)}${STAR(2)}${STAR(3)}</div>` +
+    `<div class="sg-body" role="status">` +
     `<h1 class="sg-title">${escapeHtml(d.title)}</h1>` +
     `<p class="sg-text">${escapeHtml(d.message)}</p>` +
-    `<p class="sg-reopen">${escapeHtml(d.reopen)}</p>` +
+    `<p class="sg-reopen">נשוב לפעילות ${
+      d.reopenDate ? `במוצאי החג, <span class="sg-nb">${escapeHtml(d.reopenDate)}</span>,` : escapeHtml(d.reopenWhen)
+    } בשעה <span class="sg-time">${escapeHtml(d.reopenTime)}</span>.</p>` +
+    `</div>` +
+    site +
     `</div>`
   );
 }
@@ -315,20 +357,31 @@ function renderClosedMarkup(status, texts = {}) {
 /** A complete HTML page for a closed status (served with HTTP 503). */
 function renderClosedPage(status, texts = {}) {
   const d = describeClosure(status, texts);
+  const font = fontUrl(texts);
   // Reload a little after reopening; the jitter spreads the load of open tabs.
   const reloadIn = Math.max(0, status.opensAt - Date.now()) + 5000;
   return `<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#141A38">
 <title>${escapeHtml(texts.siteName ? `${d.title} | ${texts.siteName}` : d.title)}</title>
-<style>${CLOSED_CSS}</style>
+${font ? `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${escapeHtml(font)}">\n` : ''}<style>html,body{margin:0;background:#141A38}${CLOSED_CSS}</style>
 </head>
 <body>
-<div class="sg-closed">${renderClosedMarkup(status, texts)}</div>
-<script>setTimeout(function(){location.reload()},Math.min(${reloadIn}+Math.random()*60000,2147483647));</script>
+${renderClosedMarkup(status, texts)}
+<script>(function(){
+// Reopen by the wall clock, not one long timer: timers stall while a laptop
+// sleeps or a phone suspends the tab. A little jitter spreads the load.
+var at=Date.now()+${reloadIn}+Math.random()*60000;
+function check(){if(Date.now()>=at)location.reload()}
+setInterval(check,30000);
+document.addEventListener('visibilitychange',check);
+addEventListener('pageshow',check);
+addEventListener('focus',check);
+})();</script>
 </body>
 </html>`;
 }
@@ -349,7 +402,7 @@ function renderClosedPage(status, texts = {}) {
 const PREVIEW_PARAM = 'shabbat-guard-preview';
 const CHECK_EVERY_MS = 30000;
 
-const state = { guard: null, texts: {}, offset: 0, overlay: null, timer: null, preview: false };
+const state = { guard: null, texts: {}, offset: 0, overlay: null, markup: null, timer: null, preview: false };
 
 function readScriptOptions(script) {
   if (!script) return {};
@@ -364,6 +417,7 @@ function readScriptOptions(script) {
     siteName: d.siteName,
     title: d.title,
     message: d.message,
+    fonts: d.fonts,
     syncClock: d.syncClock,
     manual: d.manual !== undefined,
   };
@@ -373,76 +427,147 @@ function now() {
   return Date.now() + state.offset;
 }
 
-// The page underneath is display:none (see ensureStyle), so it can be neither
-// seen, clicked nor focused. Nothing is written to its elements: frameworks
-// such as React would see changed attributes as a hydration mismatch.
-function ensureStyle() {
+// The page underneath is display:none, so it can be neither seen, clicked nor
+// focused. Nothing is written to its elements: frameworks such as React would
+// see changed attributes as a hydration mismatch.
+const HOST_ID = 'shabbat-guard';
+
+function ensureDocumentStyle() {
   if (document.getElementById('sg-style')) return;
   const style = document.createElement('style');
   style.id = 'sg-style';
   style.textContent =
-    CLOSED_CSS +
-    'html.sg-on{overflow:hidden!important}html.sg-on body>*:not(.sg-closed){display:none!important}';
+    'html.sg-on{overflow:hidden!important}' +
+    `html.sg-on body>*:not(#${HOST_ID}){display:none!important}` +
+    `#${HOST_ID}{all:initial;position:fixed;inset:0;z-index:2147483647;display:block}`;
   (document.head || document.documentElement).appendChild(style);
+  // Fonts have to be loaded by the document; the shadow root then uses them.
+  const href = fontUrl(state.texts);
+  if (href) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    (document.head || document.documentElement).appendChild(link);
+  }
 }
 
 function show(status) {
-  ensureStyle();
+  ensureDocumentStyle();
   document.documentElement.classList.add('sg-on');
+  const markup = renderClosedMarkup(status, state.texts);
   const mount = () => {
     if (!state.overlay) {
-      state.overlay = document.createElement('div');
-      state.overlay.className = 'sg-closed';
-      document.body.appendChild(state.overlay);
+      // A shadow root keeps the site's own CSS away from the closed screen.
+      const host = document.createElement('div');
+      host.id = HOST_ID;
+      document.body.appendChild(host);
+      state.overlay = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
     }
-    state.overlay.innerHTML = renderClosedMarkup(status, state.texts);
+    // Re-render only when the text changes, so the stars don't start over.
+    if (state.markup !== markup) {
+      state.overlay.innerHTML = `<style>${CLOSED_CSS}</style>${markup}`;
+      state.markup = markup;
+    }
   };
   if (document.body) mount();
   else document.addEventListener('DOMContentLoaded', mount, { once: true });
 }
 
-function evaluate() {
+function hide() {
+  document.documentElement.classList.remove('sg-on');
+  const host = document.getElementById(HOST_ID);
+  if (host) host.remove();
+  state.overlay = null;
+  state.markup = null;
+}
+
+/**
+ * @param {boolean} [afterClockFix] the status changed because the clock was
+ *   corrected, not because time passed
+ */
+function evaluate(afterClockFix = false) {
   const status = state.guard.status(now());
   if (status.closed) {
     show(status);
   } else if (state.preview && status.nextClosure) {
     show({ closed: true, ...status.nextClosure });
   } else if (document.documentElement.classList.contains('sg-on')) {
-    // Shabbat is over. Reload so the visitor gets the real page (the server
-    // may have sent the closed page in its place). A little jitter spreads
-    // the load of every open tab.
-    setTimeout(() => location.reload(), Math.random() * 30000);
-    clearInterval(state.timer);
+    if (afterClockFix) {
+      // The visitor's own clock said "closed", the server's says "open": the
+      // page underneath is the real, fresh page, so just uncover it.
+      hide();
+    } else {
+      // Shabbat is over. Reload so the visitor gets a fresh page after the
+      // long pause. A little jitter spreads the load of every open tab.
+      clearInterval(state.timer);
+      setTimeout(() => location.reload(), Math.random() * 30000);
+    }
   }
 }
 
-async function syncClock() {
+// The offset between this device's clock and the server's is kept for a day,
+// so the next page starts with the corrected time instead of flashing (or
+// reloading) by the device's wrong clock.
+const OFFSET_KEY = 'shabbat-guard-offset';
+
+function loadOffset() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(OFFSET_KEY));
+    if (saved && Number.isFinite(saved.offset) && Math.abs(Date.now() - saved.at) < 86400000) return saved.offset;
+  } catch {
+    // No storage (private mode, blocked): start from the device clock.
+  }
+  return 0;
+}
+
+function saveOffset(offset) {
+  try {
+    localStorage.setItem(OFFSET_KEY, JSON.stringify({ offset, at: Date.now() }));
+  } catch {
+    // ignore
+  }
+}
+
+async function syncClock(url) {
   try {
     const sent = Date.now();
-    const res = await fetch(location.href, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' });
+    const res = await fetch(url, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' });
     const received = Date.now();
-    const server = Date.parse(res.headers.get('date'));
+    let server = Date.parse(res.headers.get('date'));
     if (!Number.isFinite(server)) return;
-    const offset = server - (sent + received) / 2;
+    // A cached response carries the Date of when it was made; Age says how old it is.
+    const age = Number(res.headers.get('age'));
+    if (age > 0) server += age * 1000;
+    const measured = server - (sent + received) / 2;
     // The Date header has 1-second precision; only correct real drift.
-    if (Math.abs(offset) > 60000) {
+    const offset = Math.abs(measured) > 60000 ? measured : 0;
+    saveOffset(offset);
+    if (offset !== state.offset) {
       state.offset = offset;
-      evaluate();
+      evaluate(true);
     }
   } catch {
-    // Offline or blocked: keep the local clock.
+    // Offline or blocked: keep the clock we have.
   }
 }
 
 function init(options = {}) {
   if (state.guard) return api;
   state.guard = createGuard(options);
-  state.texts = { siteName: options.siteName, title: options.title, message: options.message };
+  state.texts = { siteName: options.siteName, title: options.title, message: options.message, fonts: options.fonts };
   state.preview = new URLSearchParams(location.search).has(PREVIEW_PARAM);
+  const sync = options.syncClock !== false && options.syncClock !== 'false';
+  if (sync) state.offset = loadOffset();
   evaluate();
-  state.timer = setInterval(evaluate, CHECK_EVERY_MS);
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && evaluate());
-  if (options.syncClock !== false && options.syncClock !== 'false') syncClock();
+  state.timer = setInterval(() => evaluate(), CHECK_EVERY_MS);
+  const recheck = () => document.visibilityState !== 'hidden' && evaluate();
+  // Back from a background tab, a sleeping laptop or the back/forward cache.
+  document.addEventListener('visibilitychange', recheck);
+  window.addEventListener('pageshow', recheck);
+  window.addEventListener('focus', recheck);
+  // Ask the server for the time with a HEAD request for this script itself: a
+  // small static file, not a second render of the page.
+  if (sync) syncClock(options.syncUrl || location.href);
   return api;
 }
 
@@ -452,11 +577,12 @@ function status(at) {
 
 const api = { init, status, getStatus, CITIES };
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && !window.ShabbatGuard) {
   window.ShabbatGuard = api;
   // Next.js and other loaders may insert the tag themselves; find it by name then.
   const script = document.currentScript || document.querySelector('script[src$="shabbat-guard.js"]');
   const opts = readScriptOptions(script);
+  if (script && script.src) opts.syncUrl = script.src.split('#')[0] + (script.src.includes('?') ? '&' : '?') + 'sync';
   if (!opts.manual) init(opts);
 }
 
