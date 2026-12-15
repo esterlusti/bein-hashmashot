@@ -290,11 +290,11 @@ const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /**
- * Frank Ruhl Libre — the classic Hebrew book face. Loaded only while the
+ * Bona Nova — a literary serif with a full Hebrew set. Loaded only while the
  * closed screen is shown. Pass `fonts: false` to load nothing (the screen then
  * uses the visitor's own Hebrew serif), or a URL of your own stylesheet.
  */
-export const FONT_CSS_URL = 'https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&display=swap';
+export const FONT_CSS_URL = 'https://fonts.googleapis.com/css2?family=Bona+Nova:wght@400;700&display=swap';
 
 export function fontUrl(texts = {}) {
   if (texts.fonts === false || texts.fonts === 'false') return null;
@@ -307,8 +307,8 @@ export function fontUrl(texts = {}) {
 export const CLOSED_CSS = `
 .sg-closed{all:initial;position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;
   overflow:auto;box-sizing:border-box;padding:max(28px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));
-  direction:rtl;text-align:center;color:#F4EFE4;-webkit-font-smoothing:antialiased;
-  font-family:"Frank Ruhl Libre","David Libre",David,"Times New Roman",serif;
+  direction:rtl;text-align:center;color:#F4EFE4;-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums;
+  font-family:"Bona Nova","Frank Ruhl Libre","David Libre",David,"Times New Roman",serif;
   background:#1A2042 linear-gradient(180deg,#141A38 0%,#1F2750 38%,#3A3A68 64%,#6E5878 82%,#A9737A 94%,#C98C76 100%)}
 .sg-closed *{box-sizing:border-box}
 .sg-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -326,8 +326,8 @@ export const CLOSED_CSS = `
 .sg-text{margin:0;font-weight:400;font-size:clamp(20px,2.4vw,26px);line-height:1.6}
 .sg-reopen{margin:.5em 0 0;font-weight:400;font-size:clamp(17px,1.9vw,21px);line-height:1.7;color:#D3CFE3;text-wrap:balance}
 .sg-nb{white-space:nowrap}
-.sg-time{color:#F7E2AE;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
-.sg-site{position:relative;margin:40px 0 0;font-weight:500;font-size:15px;line-height:1.4;color:#FBF6EA;opacity:.85}
+.sg-time{color:#F7E2AE;font-weight:700;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.sg-site{position:relative;margin:40px 0 0;font-weight:400;font-size:15px;line-height:1.4;color:#FBF6EA;opacity:.85}
 `;
 
 const STAR = (n) =>
