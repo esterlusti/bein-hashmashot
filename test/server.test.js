@@ -17,7 +17,7 @@ test('blocks pages with a 503 Hebrew page during Shabbat', async () => {
     const html = await res.text();
     assert.match(html, /שבת שלום/);
     assert.match(html, /אתר לדוגמה/);
-    assert.match(html, /במוצאי שבת בשעה <span class="sg-time">\d\d:\d\d<\/span>/);
+    assert.match(html, /במוצאי שבת בשעה <span class="bh-time">\d\d:\d\d<\/span>/);
   } finally {
     mock.timers.reset();
   }
@@ -44,13 +44,13 @@ test('weekday requests go through; preview is off unless allowed, and can need a
   try {
     const g = createServerGuard();
     assert.equal(g.handle(new Request('https://example.com/')), undefined);
-    assert.equal(g.handle(new Request('https://example.com/?shabbat-guard-preview')), undefined, 'off by default');
-    assert.equal(createServerGuard({ allowPreview: true }).handle(new Request('https://example.com/?shabbat-guard-preview')).status, 503);
+    assert.equal(g.handle(new Request('https://example.com/?bein-hashmashot-preview')), undefined, 'off by default');
+    assert.equal(createServerGuard({ allowPreview: true }).handle(new Request('https://example.com/?bein-hashmashot-preview')).status, 503);
     const secret = createServerGuard({ allowPreview: 's3cret' });
-    assert.equal(secret.handle(new Request('https://example.com/?shabbat-guard-preview')), undefined);
-    assert.equal(secret.handle(new Request('https://example.com/?shabbat-guard-preview=nope')), undefined);
-    assert.equal(secret.handle(new Request('https://example.com/?shabbat-guard-preview=s3cret')).status, 503);
-    assert.equal(createServerGuard({ allowPreview: '' }).handle(new Request('https://example.com/?shabbat-guard-preview=')), undefined);
+    assert.equal(secret.handle(new Request('https://example.com/?bein-hashmashot-preview')), undefined);
+    assert.equal(secret.handle(new Request('https://example.com/?bein-hashmashot-preview=nope')), undefined);
+    assert.equal(secret.handle(new Request('https://example.com/?bein-hashmashot-preview=s3cret')).status, 503);
+    assert.equal(createServerGuard({ allowPreview: '' }).handle(new Request('https://example.com/?bein-hashmashot-preview=')), undefined);
   } finally {
     mock.timers.reset();
   }

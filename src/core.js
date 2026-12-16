@@ -1,4 +1,4 @@
-// shabbat-guard core — zero dependencies, runs in browsers, Node, Deno,
+// bein-hashmashot core — zero dependencies, runs in browsers, Node, Deno,
 // Netlify Edge and Cloudflare Workers.
 //
 // Every time here is an absolute instant (milliseconds since the Unix epoch).
@@ -41,22 +41,22 @@ export function resolveOptions(options = {}) {
   let latitude = num(o.latitude);
   let longitude = num(o.longitude);
   if ((latitude === undefined) !== (longitude === undefined)) {
-    throw new Error('shabbat-guard: give both latitude and longitude, or neither');
+    throw new Error('bein-hashmashot: give both latitude and longitude, or neither');
   }
   if (latitude !== undefined && !(latitude >= 29 && latitude <= 34 && longitude >= 34 && longitude <= 36)) {
     // The calculation and the texts are for Israel; far from it the sun may not set at all.
-    throw new Error('shabbat-guard: latitude/longitude must be in Israel (29-34 N, 34-36 E)');
+    throw new Error('bein-hashmashot: latitude/longitude must be in Israel (29-34 N, 34-36 E)');
   }
   if (latitude === undefined) {
     const city = CITIES[String(o.city).toLowerCase()];
-    if (!city) throw new Error(`shabbat-guard: unknown city "${o.city}"`);
+    if (!city) throw new Error(`bein-hashmashot: unknown city "${o.city}"`);
     latitude = city.latitude;
     longitude = city.longitude;
   }
   const closeBeforeSunset = num(o.closeBeforeSunset);
   const openAfterSunset = num(o.openAfterSunset);
   if (!(closeBeforeSunset >= 0 && closeBeforeSunset <= 720) || !(openAfterSunset >= 0 && openAfterSunset <= 720)) {
-    throw new Error('shabbat-guard: closeBeforeSunset and openAfterSunset must be 0 to 720 minutes');
+    throw new Error('bein-hashmashot: closeBeforeSunset and openAfterSunset must be 0 to 720 minutes');
   }
   return {
     latitude,
@@ -304,47 +304,47 @@ export function fontUrl(texts = {}) {
 // the horizon. Three stars come out one after another — three stars mark the
 // end of Shabbat, which is when the site opens again.
 export const CLOSED_CSS = `
-.sg-closed{all:initial;position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;
+.bh-closed{all:initial;position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;
   overflow:auto;box-sizing:border-box;padding:max(28px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));
   direction:rtl;text-align:center;color:#F4EFE4;-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums;
   font-family:"Bona Nova","Frank Ruhl Libre","David Libre",David,"Times New Roman",serif;
   background:#1A2042 linear-gradient(180deg,#141A38 0%,#1F2750 38%,#3A3A68 64%,#6E5878 82%,#A9737A 94%,#C98C76 100%)}
-.sg-closed *{box-sizing:border-box}
-.sg-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.sg-sky::after{content:"";position:absolute;inset:auto -20% -30% -20%;height:55%;
+.bh-closed *{box-sizing:border-box}
+.bh-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.bh-sky::after{content:"";position:absolute;inset:auto -20% -30% -20%;height:55%;
   background:radial-gradient(ellipse at 50% 100%,rgba(240,176,112,.45) 0%,rgba(240,176,112,0) 65%)}
-.sg-star{position:absolute;fill:#F7E2AE;filter:drop-shadow(0 0 10px rgba(247,226,174,.8));opacity:0;
-  animation:sg-appear 1.4s cubic-bezier(.2,.7,.2,1) forwards}
-.sg-s1{width:clamp(26px,3.4vw,40px);height:clamp(26px,3.4vw,40px);top:13%;right:22%;animation-delay:.4s}
-.sg-s2{width:clamp(16px,2vw,24px);height:clamp(16px,2vw,24px);top:24%;left:17%;animation-delay:1.3s}
-.sg-s3{width:clamp(20px,2.6vw,30px);height:clamp(20px,2.6vw,30px);top:7%;left:42%;animation-delay:2.2s}
-@keyframes sg-appear{from{opacity:0;transform:scale(.3) rotate(-30deg)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.sg-star{animation:none;opacity:1}}
-.sg-body{position:relative;margin:auto 0;max-width:34rem;padding-top:9vh}
-.sg-title{margin:0 0 .4em;font-weight:700;font-size:clamp(52px,12vw,104px);line-height:1.05;color:#FBF6EA;text-wrap:balance}
-.sg-text{margin:0;font-weight:400;font-size:clamp(20px,2.4vw,26px);line-height:1.6}
-.sg-reopen{margin:.5em 0 0;font-weight:400;font-size:clamp(17px,1.9vw,21px);line-height:1.7;color:#D3CFE3;text-wrap:balance}
-.sg-nb{white-space:nowrap}
-.sg-time{color:#F7E2AE;font-weight:700;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
-.sg-site{position:relative;margin:40px 0 0;font-weight:400;font-size:15px;line-height:1.4;color:#FBF6EA;opacity:.85}
+.bh-star{position:absolute;fill:#F7E2AE;filter:drop-shadow(0 0 10px rgba(247,226,174,.8));opacity:0;
+  animation:bh-appear 1.4s cubic-bezier(.2,.7,.2,1) forwards}
+.bh-s1{width:clamp(26px,3.4vw,40px);height:clamp(26px,3.4vw,40px);top:13%;right:22%;animation-delay:.4s}
+.bh-s2{width:clamp(16px,2vw,24px);height:clamp(16px,2vw,24px);top:24%;left:17%;animation-delay:1.3s}
+.bh-s3{width:clamp(20px,2.6vw,30px);height:clamp(20px,2.6vw,30px);top:7%;left:42%;animation-delay:2.2s}
+@keyframes bh-appear{from{opacity:0;transform:scale(.3) rotate(-30deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.bh-star{animation:none;opacity:1}}
+.bh-body{position:relative;margin:auto 0;max-width:34rem;padding-top:9vh}
+.bh-title{margin:0 0 .4em;font-weight:700;font-size:clamp(52px,12vw,104px);line-height:1.05;color:#FBF6EA;text-wrap:balance}
+.bh-text{margin:0;font-weight:400;font-size:clamp(20px,2.4vw,26px);line-height:1.6}
+.bh-reopen{margin:.5em 0 0;font-weight:400;font-size:clamp(17px,1.9vw,21px);line-height:1.7;color:#D3CFE3;text-wrap:balance}
+.bh-nb{white-space:nowrap}
+.bh-time{color:#F7E2AE;font-weight:700;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.bh-site{position:relative;margin:40px 0 0;font-weight:400;font-size:15px;line-height:1.4;color:#FBF6EA;opacity:.85}
 `;
 
 const STAR = (n) =>
-  `<svg class="sg-star sg-s${n}" viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z"/></svg>`;
+  `<svg class="bh-star bh-s${n}" viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z"/></svg>`;
 
 /** The closed screen's element (used by the browser overlay and the server page). */
 export function renderClosedMarkup(status, texts = {}) {
   const d = describeClosure(status, texts);
-  const site = texts.siteName ? `<p class="sg-site">${escapeHtml(texts.siteName)}</p>` : '';
+  const site = texts.siteName ? `<p class="bh-site">${escapeHtml(texts.siteName)}</p>` : '';
   return (
-    `<div class="sg-closed" dir="rtl" lang="he">` +
-    `<div class="sg-sky" aria-hidden="true">${STAR(1)}${STAR(2)}${STAR(3)}</div>` +
-    `<div class="sg-body" role="status">` +
-    `<h1 class="sg-title">${escapeHtml(d.title)}</h1>` +
-    `<p class="sg-text">${escapeHtml(d.message)}</p>` +
-    `<p class="sg-reopen">נשוב לפעילות ${
-      d.reopenDate ? `במוצאי החג, <span class="sg-nb">${escapeHtml(d.reopenDate)}</span>,` : escapeHtml(d.reopenWhen)
-    } בשעה <span class="sg-time">${escapeHtml(d.reopenTime)}</span>.</p>` +
+    `<div class="bh-closed" dir="rtl" lang="he">` +
+    `<div class="bh-sky" aria-hidden="true">${STAR(1)}${STAR(2)}${STAR(3)}</div>` +
+    `<div class="bh-body" role="status">` +
+    `<h1 class="bh-title">${escapeHtml(d.title)}</h1>` +
+    `<p class="bh-text">${escapeHtml(d.message)}</p>` +
+    `<p class="bh-reopen">נשוב לפעילות ${
+      d.reopenDate ? `במוצאי החג, <span class="bh-nb">${escapeHtml(d.reopenDate)}</span>,` : escapeHtml(d.reopenWhen)
+    } בשעה <span class="bh-time">${escapeHtml(d.reopenTime)}</span>.</p>` +
     `</div>` +
     site +
     `</div>`

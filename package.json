@@ -1,23 +1,27 @@
 {
-  "name": "shabbat-guard",
+  "name": "bein-hashmashot",
   "version": "0.1.0",
-  "description": "Closes a website on Shabbat and Jewish festivals, by the times in Israel. Browser overlay + server-side blocking (Netlify Edge, Cloudflare Workers, Next.js, Express). Zero dependencies.",
+  "description": "בין השמשות: closes a website on Shabbat and Jewish festivals, by the times in Israel. One script tag, a WordPress plugin, and server-side blocking (Netlify Edge, Cloudflare Workers, Next.js, Express). Zero dependencies.",
   "type": "module",
   "license": "MIT",
   "keywords": [
     "shabbat",
     "sabbath",
+    "shabbos",
     "israel",
     "jewish",
     "holidays",
+    "zmanim",
+    "wordpress",
     "netlify",
-    "edge",
+    "cloudflare-workers",
+    "nextjs",
     "middleware"
   ],
   "exports": {
     ".": "./src/core.js",
     "./server": "./src/server.js",
-    "./browser": "./dist/shabbat-guard.js"
+    "./browser": "./dist/bein-hashmashot.js"
   },
   "files": [
     "src",
@@ -37,10 +41,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/esterlusti/shabbat-guard.git"
+    "url": "git+https://github.com/esterlusti/bein-hashmashot.git"
   },
-  "homepage": "https://github.com/esterlusti/shabbat-guard#readme",
+  "homepage": "https://esterlusti.github.io/bein-hashmashot/",
   "bugs": {
-    "url": "https://github.com/esterlusti/shabbat-guard/issues"
+    "url": "https://github.com/esterlusti/bein-hashmashot/issues"
+  },
+  "devDependencies": {
+    "@php-wasm/node": "^3.1.71",
+    "@php-wasm/universal": "^3.1.71"
   }
 }

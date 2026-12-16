@@ -1,11 +1,11 @@
-// shabbat-guard server side — blocks requests during Shabbat and festivals.
+// bein-hashmashot server side — blocks requests during Shabbat and festivals.
 // Built on the web-standard Request/Response, so the same code runs on
 // Netlify Edge Functions, Cloudflare Workers, Next.js middleware, Deno and Bun.
 // `expressMiddleware` adapts it to Node's Express/Connect.
 
 import { createGuard, renderClosedPage } from './core.js';
 
-const PREVIEW_PARAM = 'shabbat-guard-preview';
+const PREVIEW_PARAM = 'bein-hashmashot-preview';
 
 /**
  * @param {object} [options]
@@ -13,8 +13,8 @@ const PREVIEW_PARAM = 'shabbat-guard-preview';
  * @param {(string|RegExp)[]} [options.exclude] paths that stay open (prefix strings or RegExps), e.g. payment webhooks
  * @param {string} [options.siteName] shown on the closed page
  * @param {string} [options.title] / [options.message] override the closed page's texts
- * @param {boolean|string} [options.allowPreview=false] lets `?shabbat-guard-preview` show the closed page any
- *   day. `true` for anyone (handy while testing), or a secret: `?shabbat-guard-preview=<secret>`.
+ * @param {boolean|string} [options.allowPreview=false] lets `?bein-hashmashot-preview` show the closed page any
+ *   day. `true` for anyone (handy while testing), or a secret: `?bein-hashmashot-preview=<secret>`.
  *   Off by default, so nobody can link a "closed" page of your site on a weekday.
  * @param {boolean} [options.keepCrawlerFilesOpen=true] keep /robots.txt and /.well-known/* open: a 503
  *   on robots.txt makes Google pause crawling the whole site.
@@ -88,7 +88,7 @@ function wantsJson(pathname, accept) {
 /** Express / Connect middleware: `app.use(expressMiddleware({ city: 'jerusalem' }))` */
 export function expressMiddleware(options = {}) {
   const g = createServerGuard(options);
-  return function shabbatGuard(req, res, next) {
+  return function beinHashmashot(req, res, next) {
     const url = new URL(req.originalUrl || req.url, 'http://localhost');
     const status = g.check(url);
     if (!status) return next();

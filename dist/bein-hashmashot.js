@@ -1,7 +1,7 @@
-/*! shabbat-guard v0.1.0 | MIT License */
+/*! bein-hashmashot v0.1.0 | MIT License */
 (function () {
 "use strict";
-// shabbat-guard core — zero dependencies, runs in browsers, Node, Deno,
+// bein-hashmashot core — zero dependencies, runs in browsers, Node, Deno,
 // Netlify Edge and Cloudflare Workers.
 //
 // Every time here is an absolute instant (milliseconds since the Unix epoch).
@@ -44,22 +44,22 @@ function resolveOptions(options = {}) {
   let latitude = num(o.latitude);
   let longitude = num(o.longitude);
   if ((latitude === undefined) !== (longitude === undefined)) {
-    throw new Error('shabbat-guard: give both latitude and longitude, or neither');
+    throw new Error('bein-hashmashot: give both latitude and longitude, or neither');
   }
   if (latitude !== undefined && !(latitude >= 29 && latitude <= 34 && longitude >= 34 && longitude <= 36)) {
     // The calculation and the texts are for Israel; far from it the sun may not set at all.
-    throw new Error('shabbat-guard: latitude/longitude must be in Israel (29-34 N, 34-36 E)');
+    throw new Error('bein-hashmashot: latitude/longitude must be in Israel (29-34 N, 34-36 E)');
   }
   if (latitude === undefined) {
     const city = CITIES[String(o.city).toLowerCase()];
-    if (!city) throw new Error(`shabbat-guard: unknown city "${o.city}"`);
+    if (!city) throw new Error(`bein-hashmashot: unknown city "${o.city}"`);
     latitude = city.latitude;
     longitude = city.longitude;
   }
   const closeBeforeSunset = num(o.closeBeforeSunset);
   const openAfterSunset = num(o.openAfterSunset);
   if (!(closeBeforeSunset >= 0 && closeBeforeSunset <= 720) || !(openAfterSunset >= 0 && openAfterSunset <= 720)) {
-    throw new Error('shabbat-guard: closeBeforeSunset and openAfterSunset must be 0 to 720 minutes');
+    throw new Error('bein-hashmashot: closeBeforeSunset and openAfterSunset must be 0 to 720 minutes');
   }
   return {
     latitude,
@@ -307,47 +307,47 @@ function fontUrl(texts = {}) {
 // the horizon. Three stars come out one after another — three stars mark the
 // end of Shabbat, which is when the site opens again.
 const CLOSED_CSS = `
-.sg-closed{all:initial;position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;
+.bh-closed{all:initial;position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;
   overflow:auto;box-sizing:border-box;padding:max(28px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));
   direction:rtl;text-align:center;color:#F4EFE4;-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums;
   font-family:"Bona Nova","Frank Ruhl Libre","David Libre",David,"Times New Roman",serif;
   background:#1A2042 linear-gradient(180deg,#141A38 0%,#1F2750 38%,#3A3A68 64%,#6E5878 82%,#A9737A 94%,#C98C76 100%)}
-.sg-closed *{box-sizing:border-box}
-.sg-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.sg-sky::after{content:"";position:absolute;inset:auto -20% -30% -20%;height:55%;
+.bh-closed *{box-sizing:border-box}
+.bh-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.bh-sky::after{content:"";position:absolute;inset:auto -20% -30% -20%;height:55%;
   background:radial-gradient(ellipse at 50% 100%,rgba(240,176,112,.45) 0%,rgba(240,176,112,0) 65%)}
-.sg-star{position:absolute;fill:#F7E2AE;filter:drop-shadow(0 0 10px rgba(247,226,174,.8));opacity:0;
-  animation:sg-appear 1.4s cubic-bezier(.2,.7,.2,1) forwards}
-.sg-s1{width:clamp(26px,3.4vw,40px);height:clamp(26px,3.4vw,40px);top:13%;right:22%;animation-delay:.4s}
-.sg-s2{width:clamp(16px,2vw,24px);height:clamp(16px,2vw,24px);top:24%;left:17%;animation-delay:1.3s}
-.sg-s3{width:clamp(20px,2.6vw,30px);height:clamp(20px,2.6vw,30px);top:7%;left:42%;animation-delay:2.2s}
-@keyframes sg-appear{from{opacity:0;transform:scale(.3) rotate(-30deg)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.sg-star{animation:none;opacity:1}}
-.sg-body{position:relative;margin:auto 0;max-width:34rem;padding-top:9vh}
-.sg-title{margin:0 0 .4em;font-weight:700;font-size:clamp(52px,12vw,104px);line-height:1.05;color:#FBF6EA;text-wrap:balance}
-.sg-text{margin:0;font-weight:400;font-size:clamp(20px,2.4vw,26px);line-height:1.6}
-.sg-reopen{margin:.5em 0 0;font-weight:400;font-size:clamp(17px,1.9vw,21px);line-height:1.7;color:#D3CFE3;text-wrap:balance}
-.sg-nb{white-space:nowrap}
-.sg-time{color:#F7E2AE;font-weight:700;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
-.sg-site{position:relative;margin:40px 0 0;font-weight:400;font-size:15px;line-height:1.4;color:#FBF6EA;opacity:.85}
+.bh-star{position:absolute;fill:#F7E2AE;filter:drop-shadow(0 0 10px rgba(247,226,174,.8));opacity:0;
+  animation:bh-appear 1.4s cubic-bezier(.2,.7,.2,1) forwards}
+.bh-s1{width:clamp(26px,3.4vw,40px);height:clamp(26px,3.4vw,40px);top:13%;right:22%;animation-delay:.4s}
+.bh-s2{width:clamp(16px,2vw,24px);height:clamp(16px,2vw,24px);top:24%;left:17%;animation-delay:1.3s}
+.bh-s3{width:clamp(20px,2.6vw,30px);height:clamp(20px,2.6vw,30px);top:7%;left:42%;animation-delay:2.2s}
+@keyframes bh-appear{from{opacity:0;transform:scale(.3) rotate(-30deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.bh-star{animation:none;opacity:1}}
+.bh-body{position:relative;margin:auto 0;max-width:34rem;padding-top:9vh}
+.bh-title{margin:0 0 .4em;font-weight:700;font-size:clamp(52px,12vw,104px);line-height:1.05;color:#FBF6EA;text-wrap:balance}
+.bh-text{margin:0;font-weight:400;font-size:clamp(20px,2.4vw,26px);line-height:1.6}
+.bh-reopen{margin:.5em 0 0;font-weight:400;font-size:clamp(17px,1.9vw,21px);line-height:1.7;color:#D3CFE3;text-wrap:balance}
+.bh-nb{white-space:nowrap}
+.bh-time{color:#F7E2AE;font-weight:700;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.bh-site{position:relative;margin:40px 0 0;font-weight:400;font-size:15px;line-height:1.4;color:#FBF6EA;opacity:.85}
 `;
 
 const STAR = (n) =>
-  `<svg class="sg-star sg-s${n}" viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z"/></svg>`;
+  `<svg class="bh-star bh-s${n}" viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z"/></svg>`;
 
 /** The closed screen's element (used by the browser overlay and the server page). */
 function renderClosedMarkup(status, texts = {}) {
   const d = describeClosure(status, texts);
-  const site = texts.siteName ? `<p class="sg-site">${escapeHtml(texts.siteName)}</p>` : '';
+  const site = texts.siteName ? `<p class="bh-site">${escapeHtml(texts.siteName)}</p>` : '';
   return (
-    `<div class="sg-closed" dir="rtl" lang="he">` +
-    `<div class="sg-sky" aria-hidden="true">${STAR(1)}${STAR(2)}${STAR(3)}</div>` +
-    `<div class="sg-body" role="status">` +
-    `<h1 class="sg-title">${escapeHtml(d.title)}</h1>` +
-    `<p class="sg-text">${escapeHtml(d.message)}</p>` +
-    `<p class="sg-reopen">נשוב לפעילות ${
-      d.reopenDate ? `במוצאי החג, <span class="sg-nb">${escapeHtml(d.reopenDate)}</span>,` : escapeHtml(d.reopenWhen)
-    } בשעה <span class="sg-time">${escapeHtml(d.reopenTime)}</span>.</p>` +
+    `<div class="bh-closed" dir="rtl" lang="he">` +
+    `<div class="bh-sky" aria-hidden="true">${STAR(1)}${STAR(2)}${STAR(3)}</div>` +
+    `<div class="bh-body" role="status">` +
+    `<h1 class="bh-title">${escapeHtml(d.title)}</h1>` +
+    `<p class="bh-text">${escapeHtml(d.message)}</p>` +
+    `<p class="bh-reopen">נשוב לפעילות ${
+      d.reopenDate ? `במוצאי החג, <span class="bh-nb">${escapeHtml(d.reopenDate)}</span>,` : escapeHtml(d.reopenWhen)
+    } בשעה <span class="bh-time">${escapeHtml(d.reopenTime)}</span>.</p>` +
     `</div>` +
     site +
     `</div>`
@@ -386,9 +386,13 @@ addEventListener('focus',check);
 </html>`;
 }
 
-// shabbat-guard browser overlay.
+// bein-hashmashot browser overlay.
 //
-// <script src="shabbat-guard.js" data-city="jerusalem"></script>  — as early as possible in <head>.
+// <script src="bein-hashmashot.js" data-city="jerusalem"></script>  — as early as possible in <head>.
+//
+// Website builders that strip data- attributes can set the options in a
+// global before the script instead:
+//   <script>window.BeinHashmashotConfig = { city: 'haifa', siteName: '...' }</script>
 //
 // Covers the page with a closed screen during Shabbat and festivals, and
 // brings the site back on its own when they end. The visitor's clock is
@@ -399,7 +403,7 @@ addEventListener('focus',check);
 // so pair it with the server-side guard (src/server.js) to truly close the site.
 
 
-const PREVIEW_PARAM = 'shabbat-guard-preview';
+const PREVIEW_PARAM = 'bein-hashmashot-preview';
 const CHECK_EVERY_MS = 30000;
 
 const state = { guard: null, texts: {}, offset: 0, overlay: null, markup: null, timer: null, preview: false };
@@ -431,15 +435,15 @@ function now() {
 // The page underneath is display:none, so it can be neither seen, clicked nor
 // focused. Nothing is written to its elements: frameworks such as React would
 // see changed attributes as a hydration mismatch.
-const HOST_ID = 'shabbat-guard';
+const HOST_ID = 'bein-hashmashot';
 
 function ensureDocumentStyle() {
-  if (document.getElementById('sg-style')) return;
+  if (document.getElementById('bh-style')) return;
   const style = document.createElement('style');
-  style.id = 'sg-style';
+  style.id = 'bh-style';
   style.textContent =
-    'html.sg-on{overflow:hidden!important}' +
-    `html.sg-on body>*:not(#${HOST_ID}){display:none!important}` +
+    'html.bh-on{overflow:hidden!important}' +
+    `html.bh-on body>*:not(#${HOST_ID}){display:none!important}` +
     `#${HOST_ID}{all:initial;position:fixed;inset:0;z-index:2147483647;display:block}`;
   (document.head || document.documentElement).appendChild(style);
   // Fonts have to be loaded by the document; the shadow root then uses them.
@@ -454,7 +458,7 @@ function ensureDocumentStyle() {
 
 function show(status) {
   ensureDocumentStyle();
-  document.documentElement.classList.add('sg-on');
+  document.documentElement.classList.add('bh-on');
   const markup = renderClosedMarkup(status, state.texts);
   const mount = () => {
     if (!state.overlay) {
@@ -475,7 +479,7 @@ function show(status) {
 }
 
 function hide() {
-  document.documentElement.classList.remove('sg-on');
+  document.documentElement.classList.remove('bh-on');
   const host = document.getElementById(HOST_ID);
   if (host) host.remove();
   state.overlay = null;
@@ -492,7 +496,7 @@ function evaluate(afterClockFix = false) {
     show(status);
   } else if (state.preview && status.nextClosure) {
     show({ closed: true, ...status.nextClosure });
-  } else if (document.documentElement.classList.contains('sg-on')) {
+  } else if (document.documentElement.classList.contains('bh-on')) {
     if (afterClockFix) {
       // The visitor's own clock said "closed", the server's says "open": the
       // page underneath is the real, fresh page, so just uncover it.
@@ -509,7 +513,7 @@ function evaluate(afterClockFix = false) {
 // The offset between this device's clock and the server's is kept for a day,
 // so the next page starts with the corrected time instead of flashing (or
 // reloading) by the device's wrong clock.
-const OFFSET_KEY = 'shabbat-guard-offset';
+const OFFSET_KEY = 'bein-hashmashot-offset';
 
 function loadOffset() {
   try {
@@ -574,13 +578,32 @@ function status(at) {
   return state.guard ? state.guard.status(at ?? now()) : getStatus(at ?? Date.now());
 }
 
-const api = { init, status, getStatus, CITIES };
+const api = {
+  init,
+  status,
+  getStatus,
+  createGuard,
+  resolveOptions,
+  describeClosure,
+  renderClosedMarkup,
+  formatIsraelTime,
+  formatIsraelDate,
+  fontUrl,
+  CLOSED_CSS,
+  CITIES,
+  DEFAULTS,
+};
 
-if (typeof window !== 'undefined' && !window.ShabbatGuard) {
-  window.ShabbatGuard = api;
+if (typeof window !== 'undefined' && !window.BeinHashmashot) {
+  window.BeinHashmashot = api;
   // Next.js and other loaders may insert the tag themselves; find it by name then.
-  const script = document.currentScript || document.querySelector('script[src$="shabbat-guard.js"]');
-  const opts = readScriptOptions(script);
+  const script =
+    document.currentScript ||
+    [...document.querySelectorAll('script[src]')].find((s) => /bein-hashmashot(\.min)?\.js(\?|#|$)/.test(s.src));
+  // Options: the global config first, data- attributes on the tag win.
+  const fromTag = readScriptOptions(script);
+  for (const k of Object.keys(fromTag)) if (fromTag[k] === undefined || fromTag[k] === false) delete fromTag[k];
+  const opts = { ...(window.BeinHashmashotConfig || {}), ...fromTag };
   // Ask for the time with a HEAD request for this script itself when it is on
   // the site's own domain. From a CDN the browser hides the Date header
   // (cross-origin), so ask the page's own address instead.

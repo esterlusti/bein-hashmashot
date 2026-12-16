@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>בין השמשות — סגירת אתר בשבת ובחג</title>
+<meta name="description" content="קוד פתוח וחינמי שסוגר את האתר שלכם בשבת ובחג לפי הזמנים בישראל. שורה אחת להתקנה, תוסף לוורדפרס, וחסימה בשרת.">
+<meta name="theme-color" content="#141A38">
+<meta property="og:title" content="בין השמשות — סגירת אתר בשבת ובחג">
+<meta property="og:description" content="קוד פתוח וחינמי שסוגר את האתר שלכם בשבת ובחג לפי הזמנים בישראל.">
+<meta property="og:image" content="https://esterlusti.github.io/bein-hashmashot/closed-screen.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23141A38'/%3E%3Cpath fill='%23F7E2AE' d='M12 3c.7 5.6 3.4 8.3 9 9-5.6.7-8.3 3.4-9 9-.7-5.6-3.4-8.3-9-9 5.6-.7 8.3-3.4 9-9Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bona+Nova:wght@400;700&display=swap">
+<!-- This site keeps Shabbat too. -->
+<script src="bein-hashmashot.js" data-site-name="בין השמשות"></script>
+<style>
+  :root{
+    --night:#141A38; --dusk:#1F2750; --panel:#1C2349; --line:rgba(244,239,228,.12);
+    --text:#F4EFE4; --soft:#C9C5DC; --gold:#F7E2AE; --ember:#E0A27A;
+    --serif:"Bona Nova","Frank Ruhl Libre","David Libre",David,"Times New Roman",serif;
+    --ui:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--night);color:var(--text);font-variant-numeric:lining-nums}
+  body{margin:0;font-family:var(--serif);font-size:19px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--gold);text-underline-offset:3px}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* Hero: the sky at the start of Shabbat */
+  .hero{position:relative;min-height:88vh;display:flex;align-items:center;overflow:hidden;
+    background:linear-gradient(180deg,#141A38 0%,#1F2750 40%,#3A3A68 66%,#6E5878 84%,#A9737A 95%,#C98C76 100%)}
+  .hero::after{content:"";position:absolute;inset:auto -20% -35% -20%;height:60%;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 100%,rgba(240,176,112,.45),rgba(240,176,112,0) 65%)}
+  .star{position:absolute;fill:var(--gold);filter:drop-shadow(0 0 10px rgba(247,226,174,.8));opacity:0;animation:appear 1.4s cubic-bezier(.2,.7,.2,1) forwards}
+  .s1{width:34px;top:14%;right:16%;animation-delay:.3s}.s2{width:20px;top:28%;left:12%;animation-delay:1.1s}.s3{width:26px;top:9%;left:38%;animation-delay:1.9s}
+  @keyframes appear{from{opacity:0;transform:scale(.3) rotate(-30deg)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.star{animation:none;opacity:1}}
+  .hero .wrap{position:relative;z-index:1;padding-top:64px;padding-bottom:96px}
+  .hero h1{margin:0;font-size:clamp(64px,13vw,150px);line-height:1;font-weight:700;color:#FBF6EA}
+  .hero .lead{max-width:36ch;text-wrap:balance;margin:.6em 0 0;font-size:clamp(22px,2.6vw,30px);line-height:1.45;color:var(--text)}
+  .hero .now{margin:1.4em 0 0;font-family:var(--ui);font-size:16px;color:var(--soft)}
+  .hero .now b{color:var(--gold);font-weight:600}
+  .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px;font-family:var(--ui)}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;font-size:16px;font-weight:600;text-decoration:none;border:1px solid transparent}
+  .btn-main{background:var(--gold);color:#1A1F3D}
+  .btn-ghost{color:var(--text);border-color:rgba(244,239,228,.35)}
+  .btn:hover{filter:brightness(1.06)}
+
+  section{padding:88px 0;border-top:1px solid var(--line)}
+  h2{margin:0 0 .3em;font-size:clamp(34px,4.6vw,52px);line-height:1.1;font-weight:700;color:#FBF6EA}
+  .intro{max-width:62ch;margin:0 0 40px;color:var(--soft)}
+
+  /* How it works: three facts, side by side */
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:40px}
+  .facts h3{margin:0 0 .3em;font-size:24px;color:var(--gold);font-weight:700}
+  .facts p{margin:0;color:var(--soft)}
+
+  /* Setup: settings and preview */
+  .setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:start}
+  @media (max-width:880px){.setup{grid-template-columns:1fr}}
+  form{font-family:var(--ui);font-size:16px}
+  fieldset{border:0;margin:0 0 22px;padding:0}
+  legend,label.lbl{display:block;margin-bottom:8px;font-weight:600;color:var(--text)}
+  .platforms{display:flex;flex-wrap:wrap;gap:8px}
+  .platforms input{position:absolute;opacity:0;pointer-events:none}
+  .platforms label{padding:8px 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;color:var(--soft);background:rgba(255,255,255,.02)}
+  .platforms input:checked+label{background:var(--gold);color:#1A1F3D;border-color:var(--gold);font-weight:600}
+  .platforms input:focus-visible+label{outline:2px solid var(--gold);outline-offset:3px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  select,input[type=text],input[type=number]{width:100%;padding:10px 12px;font:inherit;color:var(--text);background:#121735;border:1px solid var(--line);border-radius:8px}
+  .hint{margin:6px 0 0;font-size:14px;color:var(--soft)}
+  .check{display:flex;gap:10px;align-items:center;cursor:pointer}
+  .check input{width:18px;height:18px;accent-color:var(--gold)}
+
+  .preview{position:sticky;top:20px}
+  .screen{width:100%;aspect-ratio:16/10;border:0;border-radius:12px;background:#141A38;box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
+  .times{width:100%;margin-top:18px;border-collapse:collapse;font-family:var(--ui);font-size:15px}
+  .times caption{text-align:right;font-weight:600;padding-bottom:8px;color:var(--text)}
+  .times th,.times td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}
+  .times th{color:var(--soft);font-weight:500}
+  .times td:first-child{color:var(--gold)}
+  @media (max-width:880px){.preview{position:static}.screen{aspect-ratio:4/5}.times{font-size:14px}}
+
+  /* Install steps */
+  .install{margin-top:56px}
+  .install h3{margin:0 0 16px;font-size:30px;color:#FBF6EA}
+  .steps{margin:0;padding:0;list-style:none;counter-reset:step}
+  .steps>li{position:relative;padding:0 48px 28px 0;counter-increment:step}
+  .steps>li::before{content:counter(step);position:absolute;right:0;top:0;width:32px;height:32px;border-radius:50%;
+    display:grid;place-items:center;font-family:var(--ui);font-weight:700;font-size:15px;background:var(--dusk);border:1px solid var(--line);color:var(--gold)}
+  .steps p{margin:2px 0 10px}
+  .code{position:relative;margin:0}
+  .code pre{margin:0;padding:18px 18px 18px 90px;overflow:auto;direction:ltr;text-align:left;font-family:var(--mono);font-size:14px;line-height:1.6;
+    color:#E9E6F5;background:#0E1230;border:1px solid var(--line);border-radius:10px;white-space:pre}
+  .copy{position:absolute;top:10px;left:10px;padding:6px 12px;font-family:var(--ui);font-size:13px;font-weight:600;color:#1A1F3D;background:var(--gold);border:0;border-radius:999px;cursor:pointer}
+  .file{display:inline-block;margin-bottom:6px;font-family:var(--mono);font-size:13px;color:var(--soft);direction:ltr}
+
+  footer{padding:48px 0 64px;border-top:1px solid var(--line);font-family:var(--ui);font-size:15px;color:var(--soft)}
+  footer p{margin:6px 0}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg class="star s1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z"/></svg>
+  <svg class="star s2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z"/></svg>
+  <svg class="star s3" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z"/></svg>
+  <div class="wrap">
+    <h1>בין השמשות</h1>
+    <p class="lead">סוגר את האתר שלכם בשבת ובחג, לפי הזמנים בישראל.</p>
+    <p class="now" id="now" aria-live="polite"></p>
+    <div class="actions">
+      <a class="btn btn-main" href="#setup">ליצירת קוד ההתקנה לאתר שלכם</a>
+      <a class="btn btn-ghost" href="https://github.com/esterlusti/bein-hashmashot">הקוד ב-GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section aria-labelledby="how">
+    <div class="wrap">
+      <h2 id="how">מה זה עושה</h2>
+      <p class="intro">קוד פתוח וחינמי, בלי שרת חיצוני ובלי API. הזמנים מחושבים בקוד עצמו, לפי השקיעה בעיר שתבחרו.</p>
+      <div class="facts">
+        <div>
+          <h3>האתר באמת סגור</h3>
+          <p>בזמן הסגירה כל בקשה לאתר מקבלת קוד 503 ("סגור זמנית"), כולל ה-API. מנועי חיפוש מבינים שזו סגירה זמנית, והדירוג לא נפגע.</p>
+        </div>
+        <div>
+          <h3>מסך סגירה מכובד</h3>
+          <p>מי שהאתר פתוח אצלו כשהשבת נכנסת רואה מיד את מסך הסגירה, עם שעת הפתיחה מחדש. במוצאי שבת האתר חוזר לבד.</p>
+        </div>
+        <div>
+          <h3>שבת וחגים</h3>
+          <p>ראש השנה, יום הכיפורים, סוכות, שמיני עצרת, פסח, שביעי של פסח ושבועות, כמנהג ארץ ישראל. שבת וחג סמוכים מתאחדים לסגירה אחת.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="setup" aria-labelledby="setup-title">
+    <div class="wrap">
+      <h2 id="setup-title">התקנה באתר שלכם</h2>
+      <p class="intro">בחרו את סוג האתר והגדרות, וקבלו את ההוראות והקוד המדויקים להעתקה. מסך הסגירה מתעדכן לפי ההגדרות.</p>
+
+      <div class="setup">
+        <form id="cfg" autocomplete="off">
+          <fieldset>
+            <legend>סוג האתר</legend>
+            <div class="platforms" id="platforms"></div>
+          </fieldset>
+          <fieldset>
+            <label class="lbl" for="city">עיר</label>
+            <select id="city"></select>
+            <p class="hint">הזמנים מחושבים לפי השקיעה בעיר הזו.</p>
+          </fieldset>
+          <fieldset class="row">
+            <div>
+              <label class="lbl" for="before">סגירה לפני השקיעה</label>
+              <input id="before" type="number" min="0" max="720" value="60" inputmode="numeric">
+              <p class="hint">דקות, בערב שבת ובערב חג</p>
+            </div>
+            <div>
+              <label class="lbl" for="after">פתיחה אחרי השקיעה</label>
+              <input id="after" type="number" min="0" max="720" value="75" inputmode="numeric">
+              <p class="hint">דקות, במוצאי שבת וחג</p>
+            </div>
+          </fieldset>
+          <p class="hint" style="margin:-10px 0 22px">ברירות המחדל משאירות מרווח ביטחון נדיב. את מספר הדקות המדויק כדאי לקבוע לפי הוראת רב.</p>
+          <fieldset>
+            <label class="check"><input id="holidays" type="checkbox" checked> לסגור גם בחגים</label>
+          </fieldset>
+          <fieldset>
+            <label class="lbl" for="site">שם האתר</label>
+            <input id="site" type="text" placeholder="מוצג בתחתית מסך הסגירה" maxlength="80">
+          </fieldset>
+          <fieldset>
+            <label class="lbl" for="title">כותרת (לא חובה)</label>
+            <input id="title" type="text" placeholder="שבת שלום" maxlength="60">
+          </fieldset>
+        </form>
+
+        <div class="preview">
+          <iframe id="screen" class="screen" title="תצוגה מקדימה של מסך הסגירה" sandbox="allow-same-origin"></iframe>
+          <table class="times">
+            <caption>הסגירות הקרובות</caption>
+            <thead><tr><th scope="col">מה</th><th scope="col">נסגר</th><th scope="col">נפתח</th></tr></thead>
+            <tbody id="times"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="install" aria-live="polite">
+        <h3 id="install-title"></h3>
+        <ol class="steps" id="steps"></ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>קוד פתוח ברישיון MIT · <a href="https://github.com/esterlusti/bein-hashmashot">github.com/esterlusti/bein-hashmashot</a></p>
+    <p>הזמנים נבדקו מול נתוני <a href="https://www.hebcal.com/">Hebcal</a>: כל ימי החג בשנים 2024 עד 2040, ושעת השקיעה בכל יום של 2026 ו-2027.</p>
+    <p>גם האתר הזה נסגר בשבת ובחג.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var BH = window.BeinHashmashot;
+  var VERSION = 'v0.1.0';
+  var REPO = 'https://github.com/esterlusti/bein-hashmashot';
+  var CDN = 'https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@' + VERSION + '/dist/';
+  var ZIP = REPO + '/releases/download/' + VERSION + '/bein-hashmashot-wordpress.zip';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  var PLATFORMS = [
+    ['html', 'כל אתר (HTML)'], ['wordpress', 'וורדפרס'], ['wix', 'Wix'], ['shopify', 'Shopify'],
+    ['webflow', 'Webflow'], ['squarespace', 'Squarespace'], ['netlify', 'Netlify'],
+    ['nextjs', 'Next.js'], ['cloudflare', 'Cloudflare'], ['node', 'Node / Express']
+  ];
+  $('platforms').innerHTML = PLATFORMS.map(function (p, i) {
+    return '<input type="radio" name="platform" id="p-' + p[0] + '" value="' + p[0] + '"' + (i === 0 ? ' checked' : '') + '><label for="p-' + p[0] + '">' + p[1] + '</label>';
+  }).join('');
+  $('city').innerHTML = Object.keys(BH.CITIES).map(function (k) {
+    return '<option value="' + k + '">' + BH.CITIES[k].name + '</option>';
+  }).join('');
+
+  function settings() {
+    var num = function (el, d) { var v = parseInt(el.value, 10); return isNaN(v) ? d : Math.max(0, Math.min(720, v)); };
+    return {
+      platform: document.querySelector('input[name=platform]:checked').value,
+      city: $('city').value,
+      closeBeforeSunset: num($('before'), 60),
+      openAfterSunset: num($('after'), 75),
+      holidays: $('holidays').checked,
+      siteName: $('site').value.trim(),
+      title: $('title').value.trim()
+    };
+  }
+
+  // Only what differs from the defaults, so the code stays short.
+  function options(s) {
+    var o = {};
+    if (s.city !== 'jerusalem') o.city = s.city;
+    if (s.closeBeforeSunset !== 60) o.closeBeforeSunset = s.closeBeforeSunset;
+    if (s.openAfterSunset !== 75) o.openAfterSunset = s.openAfterSunset;
+    if (!s.holidays) o.holidays = false;
+    if (s.siteName) o.siteName = s.siteName;
+    if (s.title) o.title = s.title;
+    return o;
+  }
+  var kebab = function (k) { return k.replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }); };
+  function scriptTag(s) {
+    var o = options(s), attrs = '';
+    Object.keys(o).forEach(function (k) { attrs += ' data-' + kebab(k) + '="' + esc(o[k]) + '"'; });
+    return '<script src="' + CDN + 'bein-hashmashot.min.js"' + attrs + '></' + 'script>';
+  }
+  // Website builders sometimes drop data- attributes; a global is safer there.
+  function builderSnippet(s) {
+    var o = options(s);
+    // Escaping "<" keeps a closing script tag inside a value from ending the tag.
+    var cfg = Object.keys(o).length ? '<script>window.BeinHashmashotConfig = ' + JSON.stringify(o).replace(/</g, '\\u003c') + ';</' + 'script>\n' : '';
+    return cfg + '<script src="' + CDN + 'bein-hashmashot.min.js"></' + 'script>';
+  }
+  function jsObject(o, indent) {
+    var keys = Object.keys(o);
+    if (!keys.length) return '{}';
+    return '{\n' + keys.map(function (k) { return indent + '  ' + k + ': ' + JSON.stringify(o[k]) + ','; }).join('\n') + '\n' + indent + '}';
+  }
+  function serverOptions(s, extra) {
+    var o = options(s);
+    if (!o.city) o = Object.assign({ city: 'jerusalem' }, o);
+    return Object.assign(o, extra || {});
+  }
+
+  function code(text, file) {
+    return '<div class="code">' + (file ? '<span class="file">' + esc(file) + '</span>' : '') +
+      '<button type="button" class="copy">העתקה</button><pre><code>' + esc(text) + '</code></pre></div>';
+  }
+  function step(html) { return '<li>' + html + '</li>'; }
+
+  var GUIDES = {
+    html: function (s) {
+      return ['כל אתר: מסך הסגירה בשורה אחת',
+        step('<p>הדביקו את השורה הזו <b>כמה שיותר גבוה בתוך <code>&lt;head&gt;</code></b> של כל הדפים:</p>' + code(scriptTag(s))) +
+        step('<p>בדקו: פתחו דף באתר והוסיפו לכתובת <code>?bein-hashmashot-preview</code>. אמור להופיע מסך הסגירה.</p>') +
+        step('<p>כדי לסגור את האתר גם בשרת, ולא רק בדפדפן, בחרו למעלה את סוג האחסון: Netlify, Next.js, Cloudflare או Node.</p>')];
+    },
+    wordpress: function (s) {
+      var city = BH.CITIES[s.city].name;
+      return ['וורדפרס: תוסף עם מסך הגדרות',
+        step('<p>הורידו את התוסף: <a href="' + ZIP + '">bein-hashmashot-wordpress.zip</a></p>') +
+        step('<p>בלוח הבקרה: <b>תוספים ← הוספת תוסף ← העלאת תוסף</b>. בחרו את הקובץ, לחצו "התקן עכשיו" ואז "הפעלה".</p>') +
+        step('<p><b>הגדרות ← בין השמשות</b>: בחרו את העיר <b>' + esc(city) + '</b>, סגירה <b>' + s.closeBeforeSunset + '</b> דקות לפני השקיעה ופתיחה <b>' + s.openAfterSunset + '</b> דקות אחריה' + (s.holidays ? '' : ', ובטלו את הסגירה בחגים') + (s.siteName ? ', ושם האתר <b>' + esc(s.siteName) + '</b>' : '') + '. שמרו.</p>') +
+        step('<p>בראש מסך ההגדרות מופיע מתי הסגירה הבאה, וקישור לתצוגה מקדימה של מסך הסגירה. התוסף חוסם גם בשרת (קוד 503), ומנהלי האתר תמיד יכולים להתחבר.</p>')];
+    },
+    wix: function (s) {
+      return ['Wix',
+        step('<p>בלוח הבקרה של האתר: <b>Settings ← Custom Code</b> (קוד מותאם אישית), ולחצו <b>Add Custom Code</b>.</p>') +
+        step('<p>הדביקו את הקוד:</p>' + code(builderSnippet(s))) +
+        step('<p>בחרו <b>All pages</b>, <b>Load code on each new page</b>, ומיקום <b>Head</b>. שמרו ופרסמו.</p>') +
+        step('<p>בדקו עם <code>?bein-hashmashot-preview</code> בסוף כתובת של דף באתר.</p>')];
+    },
+    shopify: function (s) {
+      return ['Shopify',
+        step('<p><b>Online Store ← Themes</b>, ליד התבנית הפעילה <b>⋯ ← Edit code</b>.</p>') +
+        step('<p>פתחו את <b>layout/theme.liquid</b>, והדביקו מיד אחרי <code>&lt;head&gt;</code>:</p>' + code(builderSnippet(s))) +
+        step('<p>שמרו, ובדקו עם <code>?bein-hashmashot-preview</code> בסוף כתובת של דף בחנות.</p>')];
+    },
+    webflow: function (s) {
+      return ['Webflow',
+        step('<p><b>Site settings ← Custom code ← Head code</b>, והדביקו:</p>' + code(builderSnippet(s))) +
+        step('<p>שמרו ו-<b>Publish</b>. בדקו עם <code>?bein-hashmashot-preview</code>.</p>')];
+    },
+    squarespace: function (s) {
+      return ['Squarespace',
+        step('<p><b>Settings ← Developer Tools ← Code Injection ← Header</b>, והדביקו:</p>' + code(builderSnippet(s))) +
+        step('<p>שמרו, ובדקו עם <code>?bein-hashmashot-preview</code>.</p>')];
+    },
+    netlify: function (s) {
+      var o = serverOptions(s, { exclude: ['/api/health', '/sitemap.xml'] });
+      var fn = "import { createServerGuard } from './bein-hashmashot-server.js';\n\nconst guard = createServerGuard(" + jsObject(o, '') + ");\n\nexport default function beinHashmashot(request) {\n  return guard.handle(request); // undefined = the request continues as usual\n}\n\nexport const config = {\n  path: '/*',\n  // Static folders need no check. Adjust to your site: /assets/* (Vite), /_next/static/* (Next.js).\n  excludedPath: ['/assets/*', '/_next/static/*'],\n};\n";
+      return ['Netlify: חסימה בשרת ומסך סגירה',
+        step('<p>הורידו את קובץ השרת לתיקייה חדשה בפרויקט:</p>' + code('mkdir -p netlify/edge-functions/bein-hashmashot\ncurl -L -o netlify/edge-functions/bein-hashmashot/bein-hashmashot-server.js \\\n  ' + CDN + 'bein-hashmashot-server.js', 'macOS / Linux') +
+          code('New-Item -ItemType Directory -Force netlify/edge-functions/bein-hashmashot\nInvoke-WebRequest ' + CDN + 'bein-hashmashot-server.js -OutFile netlify/edge-functions/bein-hashmashot/bein-hashmashot-server.js', 'Windows (PowerShell)')) +
+        step('<p>צרו לידו את הקובץ:</p>' + code(fn, 'netlify/edge-functions/bein-hashmashot/index.js')) +
+        step('<p>הוסיפו את מסך הסגירה לראש כל הדפים:</p>' + code(scriptTag(s))) +
+        step('<p>העלו (commit + push), ובדקו ב-Deploy Preview עם <code>?bein-hashmashot-preview</code>.</p>')];
+    },
+    nextjs: function (s) {
+      var o = serverOptions(s);
+      var proxy = "import { createServerGuard } from 'bein-hashmashot/server';\n\nconst guard = createServerGuard(" + jsObject(o, '') + ");\n\n// Next.js 16: proxy.js. Next.js 13-15: name the file middleware.js and the function middleware.\nexport function proxy(request) {\n  return guard.handle(request); // undefined = continue as usual\n}\n\nexport const config = {\n  matcher: ['/((?!_next/static|_next/image|favicon.ico|bein-hashmashot.js).*)'],\n};\n";
+      var oo = options(s), attrs = '';
+      Object.keys(oo).forEach(function (k) { attrs += ' data-' + kebab(k) + '="' + esc(oo[k]) + '"'; });
+      var layout = 'import Script from "next/script";\n\n// app/layout.tsx, first thing inside <body>:\n<Script src="/bein-hashmashot.js" strategy="beforeInteractive"' + attrs + ' />';
+      return ['Next.js (Vercel או כל אחסון)',
+        step('<p>התקינו:</p>' + code('npm install github:esterlusti/bein-hashmashot#' + VERSION)) +
+        step('<p>צרו בתיקייה הראשית של הפרויקט (או ב-<code>src/</code>):</p>' + code(proxy, 'proxy.js')) +
+        step('<p>העתיקו את <code>node_modules/bein-hashmashot/dist/bein-hashmashot.js</code> לתיקייה <code>public/</code>, והוסיפו ל-layout:</p>' + code(layout, 'app/layout.tsx')) +
+        step('<p>בדקו עם <code>?bein-hashmashot-preview</code>.</p>')];
+    },
+    cloudflare: function (s) {
+      var o = serverOptions(s);
+      var tail = "const guard = createServerGuard(" + jsObject(o, '') + ");\n\nexport default {\n  async fetch(request) {\n    return guard.handle(request) ?? fetch(request);\n  },\n};\n";
+      return ['Cloudflare Worker: חסימה בשרת לכל אתר',
+        step('<p>מתאים לכל אתר שהדומיין שלו מנוהל ב-Cloudflare, כולל וורדפרס, Wix ו-Shopify.</p><p><b>Workers &amp; Pages ← Create ← Create Worker</b>, תנו שם, <b>Deploy</b>, ואז <b>Edit code</b>.</p>') +
+        step('<p>מחקו את הקוד שבעורך, והדביקו את כל התוכן של <a href="' + CDN + 'bein-hashmashot-server.js">bein-hashmashot-server.js</a>.</p>') +
+        step('<p>הוסיפו בסוף הקובץ:</p>' + code(tail)) +
+        step('<p><b>Deploy</b>. אחר כך: <b>Settings ← Domains &amp; Routes ← Add ← Route</b>, למשל <code>example.com/*</code>.</p>') +
+        step('<p>מומלץ להוסיף גם את מסך הסגירה לראש הדפים:</p>' + code(scriptTag(s)))];
+    },
+    node: function (s) {
+      var o = serverOptions(s, { exclude: ['/webhooks'] });
+      var app = "import express from 'express';\nimport { expressMiddleware } from 'bein-hashmashot/server';\n\nconst app = express();\napp.use(expressMiddleware(" + jsObject(o, '') + "));\n// ...all other routes after this line\n";
+      return ['Node / Express',
+        step('<p>התקינו:</p>' + code('npm install github:esterlusti/bein-hashmashot#' + VERSION)) +
+        step('<p>הוסיפו לפני כל שאר הנתיבים:</p>' + code(app)) +
+        step('<p>ובראש הדפים, את מסך הסגירה:</p>' + code(scriptTag(s)))];
+    }
+  };
+
+  var dateFmt = new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', weekday: 'long', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  function upcoming(opts, n) {
+    var list = [], t = Date.now();
+    for (var i = 0; i < n; i++) {
+      var st = BH.getStatus(t, opts);
+      var b = st.closed ? st : st.nextClosure;
+      if (!b) break;
+      list.push(b);
+      t = b.opensAt + 1;
+    }
+    return list;
+  }
+
+  var fontHref = BH.fontUrl({});
+  function render() {
+    var s = settings();
+    var opts = { city: s.city, closeBeforeSunset: s.closeBeforeSunset, openAfterSunset: s.openAfterSunset, holidays: s.holidays };
+    var list = upcoming(opts, 6);
+    var first = list[0];
+    var st = BH.getStatus(Date.now(), opts);
+
+    $('now').innerHTML = st.closed
+      ? 'ב' + esc(BH.CITIES[s.city].name) + ' עכשיו סגור. נפתח <b>' + esc(dateFmt.format(st.opensAt)) + '</b>.'
+      : 'ב' + esc(BH.CITIES[s.city].name) + ', הסגירה הבאה: <b>' + esc(dateFmt.format(first.closesAt)) + '</b>.';
+
+    var texts = { siteName: s.siteName || 'שם האתר', title: s.title };
+    $('screen').srcdoc = '<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><link rel="stylesheet" href="' + fontHref + '"><style>html,body{margin:0}' +
+      BH.CLOSED_CSS + '</style></head><body>' + BH.renderClosedMarkup(Object.assign({ closed: true }, first), texts) + '</body></html>';
+
+    $('times').innerHTML = list.map(function (b) {
+      var what = b.festivals.length ? (b.shabbat ? 'שבת ו' : '') + b.festivals.join(' ו') : 'שבת';
+      return '<tr><td>' + esc(what) + '</td><td>' + esc(dateFmt.format(b.closesAt)) + '</td><td>' + esc(dateFmt.format(b.opensAt)) + '</td></tr>';
+    }).join('');
+
+    var g = GUIDES[s.platform](s);
+    $('install-title').textContent = g[0];
+    $('steps').innerHTML = g[1];
+  }
+
+  $('cfg').addEventListener('input', render);
+  $('cfg').addEventListener('change', render);
+  $('cfg').addEventListener('submit', function (e) { e.preventDefault(); });
+  document.addEventListener('click', function (e) {
+    if (!e.target.classList.contains('copy')) return;
+    var text = e.target.parentNode.querySelector('pre').innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      e.target.textContent = 'הועתק';
+      setTimeout(function () { e.target.textContent = 'העתקה'; }, 1600);
+    });
+  });
+  render();
+})();
+</script>
+</body>
+</html>

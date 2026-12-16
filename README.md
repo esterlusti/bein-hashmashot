@@ -1,9 +1,13 @@
-# shabbat-guard — סגירת אתר בשבת ובחג
+# בין השמשות · bein-hashmashot
 
-[![test](https://github.com/esterlusti/shabbat-guard/actions/workflows/test.yml/badge.svg)](https://github.com/esterlusti/shabbat-guard/actions/workflows/test.yml)
+### סגירת אתר בשבת ובחג, לפי הזמנים בישראל
+
+[![test](https://github.com/esterlusti/bein-hashmashot/actions/workflows/test.yml/badge.svg)](https://github.com/esterlusti/bein-hashmashot/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-רכיב קוד פתוח שסוגר את האתר שלכם בשבת ובחגים, לפי הזמנים בישראל. בלי תלויות, בלי שרת חיצוני ובלי API: הזמנים מחושבים בקוד עצמו.
+רכיב קוד פתוח וחינמי שסוגר את האתר שלכם בשבת ובחגים, לפי הזמנים בישראל. בלי תלויות, בלי שרת חיצוני ובלי API: הזמנים מחושבים בקוד עצמו.
+
+**[לאתר הפרויקט: תצוגה מקדימה ויצירת קוד התקנה לאתר שלכם ←](https://esterlusti.github.io/bein-hashmashot/)**
 
 <p align="center"><img src="docs/closed-screen.jpg" alt="מסך הסגירה: שמיים כחולים של כניסת שבת, שלושה כוכבים, הכותרת שבת שלום ושעת הפתיחה מחדש" width="380"></p>
 
@@ -13,7 +17,7 @@
   1. **חסימה בשרת:** בזמן הסגירה השרת מחזיר דף סגירה עם קוד 503. האתר באמת לא פועל, כולל ה-API, ומנועי חיפוש מבינים שמדובר בסגירה זמנית.
   2. **מסך סגירה בדפדפן:** מי שהאתר פתוח אצלו כשהשבת נכנסת רואה את מסך הסגירה מיד, והאתר חוזר לבד במוצאי שבת.
 
-**תוכן העניינים:** [איזו התקנה מתאימה לי](#איזו-התקנה-מתאימה-לי) · [Netlify](#netlify) · [Next.js](#nextjs-בכל-אחסון) · [וורדפרס ואתרים אחרים](#וורדפרס-ואתרים-אחרים) · [Cloudflare](#cloudflare-workers) · [Node / Express](#node--express) · [הגדרות](#הגדרות) · [בדיקה אחרי ההתקנה](#בדיקה-אחרי-ההתקנה) · [שאלות נפוצות](#שאלות-נפוצות)
+**תוכן העניינים:** [איזו התקנה מתאימה לי](#איזו-התקנה-מתאימה-לי) · [וורדפרס](#וורדפרס) · [Wix, Shopify ובוני אתרים](#wix-shopify-ובוני-אתרים) · [Netlify](#netlify) · [Next.js](#nextjs-בכל-אחסון) · [Cloudflare](#cloudflare-workers) · [Node / Express](#node--express) · [הגדרות](#הגדרות) · [בדיקה אחרי ההתקנה](#בדיקה-אחרי-ההתקנה) · [שאלות נפוצות](#שאלות-נפוצות)
 
 ## איזו התקנה מתאימה לי
 
@@ -21,12 +25,16 @@
 |---|---|---|
 | על **Netlify** (כולל Next.js, Vite, React, אתר סטטי) | [Edge Function](#netlify) | [תגית script](#מסך-סגירה-בדפדפן) |
 | **Next.js** על Vercel או שרת משלכם | [proxy / middleware](#nextjs-בכל-אחסון) | [תגית script](#מסך-סגירה-בדפדפן) |
-| **וורדפרס**, Wix, Shopify או כל אתר אחר | [Cloudflare Worker](#cloudflare-workers), אם הדומיין עובר דרך Cloudflare | [תגית script](#וורדפרס-ואתרים-אחרים) |
+| **וורדפרס** | [התוסף](#וורדפרס) עושה את שתיהן | [התוסף](#וורדפרס) |
+| **Wix**, **Shopify**, **Webflow**, **Squarespace** | [Cloudflare Worker](#cloudflare-workers), אם הדומיין עובר דרך Cloudflare | [הדבקת קוד](#wix-shopify-ובוני-אתרים) |
+| כל אתר אחר | [Cloudflare Worker](#cloudflare-workers) | [תגית script](#מסך-סגירה-בדפדפן) |
 | שרת **Node / Express** | [middleware](#node--express) | [תגית script](#מסך-סגירה-בדפדפן) |
 
 כדאי להתקין את שתי השכבות. מסך הסגירה בדפדפן לבדו נעקף בקלות: מי שמכבה JavaScript, או פונה ל-API ישירות, יעבור אותו.
 
-הגרסה הנוכחית היא `v0.1.0`. בכל הדוגמאות למטה הקבצים מגיעים מ-[jsDelivr](https://www.jsdelivr.com/), שמגיש קבצים ישירות מ-GitHub. אפשר גם להוריד אותם מ[דף הגרסאות](https://github.com/esterlusti/shabbat-guard/releases) ולשים אותם באתר עצמו.
+הדרך הקלה ביותר: [באתר הפרויקט](https://esterlusti.github.io/bein-hashmashot/#setup) בוחרים את סוג האתר, העיר והזמנים, ומקבלים את ההוראות והקוד המדויקים להעתקה.
+
+הגרסה הנוכחית היא `v0.1.0`. בכל הדוגמאות למטה הקבצים מגיעים מ-[jsDelivr](https://www.jsdelivr.com/), שמגיש קבצים ישירות מ-GitHub. אפשר גם להוריד אותם מ[דף הגרסאות](https://github.com/esterlusti/bein-hashmashot/releases) ולשים אותם באתר עצמו.
 
 ---
 
@@ -35,11 +43,11 @@
 מוסיפים שורה אחת, **כמה שיותר גבוה ב-`<head>`**, לפני סקריפטים אחרים:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/esterlusti/shabbat-guard@v0.1.0/dist/shabbat-guard.js"
+<script src="https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@v0.1.0/dist/bein-hashmashot.min.js"
         data-city="jerusalem" data-site-name="שם האתר"></script>
 ```
 
-אפשר גם להוריד את [`dist/shabbat-guard.js`](dist/shabbat-guard.js) לתיקייה הציבורית של האתר (למשל `public/`), ולכתוב `src="/shabbat-guard.js"`.
+אפשר גם להוריד את [`dist/bein-hashmashot.js`](dist/bein-hashmashot.js) לתיקייה הציבורית של האתר (למשל `public/`), ולכתוב `src="/bein-hashmashot.js"`.
 עדיף לשים את הקובץ באתר עצמו. כך הסקריפט בודק את השעה מול השרת שלכם בבקשה קטנה לקובץ עצמו, במקום לבקש שוב את הדף.
 
 כל [ההגדרות](#הגדרות) זמינות כמאפייני `data-`, למשל `data-close-before-sunset="40"`, `data-holidays="false"` או `data-title="..."`.
@@ -50,7 +58,7 @@
 import Script from "next/script";
 
 // בתוך <body>, לפני כל השאר:
-<Script src="/shabbat-guard.js" strategy="beforeInteractive"
+<Script src="/bein-hashmashot.js" strategy="beforeInteractive"
         data-city="jerusalem" data-site-name="שם האתר" />
 ```
 
@@ -67,22 +75,22 @@ Edge Function רצה לפני כל בקשה לאתר: לפני הקבצים הס
 ב-macOS / Linux:
 
 ```bash
-mkdir -p netlify/edge-functions/shabbat-guard
-curl -L -o netlify/edge-functions/shabbat-guard/shabbat-guard-server.js \
-  https://cdn.jsdelivr.net/gh/esterlusti/shabbat-guard@v0.1.0/dist/shabbat-guard-server.js
+mkdir -p netlify/edge-functions/bein-hashmashot
+curl -L -o netlify/edge-functions/bein-hashmashot/bein-hashmashot-server.js \
+  https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@v0.1.0/dist/bein-hashmashot-server.js
 ```
 
 ב-Windows (PowerShell):
 
 ```powershell
-New-Item -ItemType Directory -Force netlify/edge-functions/shabbat-guard
-Invoke-WebRequest https://cdn.jsdelivr.net/gh/esterlusti/shabbat-guard@v0.1.0/dist/shabbat-guard-server.js -OutFile netlify/edge-functions/shabbat-guard/shabbat-guard-server.js
+New-Item -ItemType Directory -Force netlify/edge-functions/bein-hashmashot
+Invoke-WebRequest https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@v0.1.0/dist/bein-hashmashot-server.js -OutFile netlify/edge-functions/bein-hashmashot/bein-hashmashot-server.js
 ```
 
-**2.** יוצרים לידו את הקובץ `netlify/edge-functions/shabbat-guard/index.js`:
+**2.** יוצרים לידו את הקובץ `netlify/edge-functions/bein-hashmashot/index.js`:
 
 ```js
-import { createServerGuard } from './shabbat-guard-server.js';
+import { createServerGuard } from './bein-hashmashot-server.js';
 
 const guard = createServerGuard({
   city: 'jerusalem',
@@ -91,7 +99,7 @@ const guard = createServerGuard({
   exclude: ['/api/health', '/sitemap.xml'],
 });
 
-export default function shabbatGuard(request) {
+export default function beinHashmashot(request) {
   return guard.handle(request); // undefined = הבקשה ממשיכה לאתר כרגיל
 }
 
@@ -99,7 +107,7 @@ export const config = {
   path: '/*',
   // תיקיות של קבצים סטטיים לא צריכות בדיקה, וכך נחסכות הפעלות.
   // עדיף תיקיות שלמות ולא סיומות: '/*.png' היה מאפשר גם לדף כמו /report/x.png לעקוף את החסימה.
-  excludedPath: ['/assets/*', '/_next/static/*', '/shabbat-guard.js'],
+  excludedPath: ['/assets/*', '/_next/static/*', '/bein-hashmashot.js'],
 };
 ```
 
@@ -116,13 +124,13 @@ export const config = {
 **1.** מתקינים את הספרייה ישירות מ-GitHub:
 
 ```bash
-npm install github:esterlusti/shabbat-guard#v0.1.0
+npm install github:esterlusti/bein-hashmashot#v0.1.0
 ```
 
 **2.** יוצרים את `proxy.js` בתיקייה הראשית של הפרויקט (או ב-`src/`). זה השם ב-Next.js 16. בגרסאות 13 עד 15 קוראים לקובץ `middleware.js` ולפונקציה `middleware`:
 
 ```js
-import { createServerGuard } from 'shabbat-guard/server';
+import { createServerGuard } from 'bein-hashmashot/server';
 
 const guard = createServerGuard({ city: 'jerusalem', siteName: 'שם האתר' });
 
@@ -131,33 +139,47 @@ export function proxy(request) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|shabbat-guard.js).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|bein-hashmashot.js).*)'],
 };
 ```
 
 אם כבר יש לכם קובץ כזה, קראו ל-`guard.handle(request)` בתחילת הפונקציה הקיימת, והחזירו את התשובה אם היא לא `undefined`.
 
-**3.** מעתיקים את `node_modules/shabbat-guard/dist/shabbat-guard.js` ל-`public/`, ומוסיפים את [התגית ב-layout](#מסך-סגירה-בדפדפן).
+**3.** מעתיקים את `node_modules/bein-hashmashot/dist/bein-hashmashot.js` ל-`public/`, ומוסיפים את [התגית ב-layout](#מסך-סגירה-בדפדפן).
 
 ---
 
-## וורדפרס ואתרים אחרים
+## וורדפרס
 
-**מסך הסגירה:** מוסיפים את [תגית ה-script](#מסך-סגירה-בדפדפן) לראש כל הדפים.
+תוסף עם מסך הגדרות. הוא מוסיף את מסך הסגירה וגם חוסם בשרת (503), כולל ה-REST API ו-admin-ajax.
 
-בוורדפרס יש שתי דרכים לעשות את זה:
-- תוסף להוספת קוד ל-header, כמו WPCode. מדביקים את התגית ובוחרים מיקום Header.
-- או, בקובץ `functions.php` של ערכת עיצוב בת (child theme):
+1. מורידים את [bein-hashmashot-wordpress.zip](https://github.com/esterlusti/bein-hashmashot/releases/download/v0.1.0/bein-hashmashot-wordpress.zip).
+2. בלוח הבקרה: **תוספים ← הוספת תוסף ← העלאת תוסף**, בוחרים את הקובץ, **התקן עכשיו** ואז **הפעלה**.
+3. **הגדרות ← בין השמשות**: בוחרים עיר וזמנים ושומרים. בראש המסך מופיע מתי הסגירה הבאה, וקישור לתצוגה מקדימה.
 
-```php
-add_action('wp_head', function () {
-    echo '<script src="https://cdn.jsdelivr.net/gh/esterlusti/shabbat-guard@v0.1.0/dist/shabbat-guard.js" data-city="jerusalem" data-site-name="שם האתר"></script>';
-}, 0); // 0 = כמה שיותר מוקדם ב-<head>
+כמה דברים שכדאי לדעת:
+- **מנהלי האתר** תמיד יכולים להתחבר ולעבוד בלוח הבקרה, גם בשבת.
+- **פתוחים תמיד:** `robots.txt`, מפות האתר ו-`wp-cron`. אפשר להוסיף נתיבים, למשל webhook של חברת סליקה.
+- **תוספי מטמון:** התוסף עובד גם איתם. ההגדרות נכתבות לדף כמשתנה גלובלי, כך שגם אם תוסף מיזעור מזיז או מאחד סקריפטים, מסך הסגירה מופיע.
+
+## Wix, Shopify ובוני אתרים
+
+בבוני אתרים מדביקים קוד אחד באזור "קוד מותאם אישית" של ה-head. ההגדרות כתובות במשתנה `BeinHashmashotConfig`, כי חלק מבוני האתרים מוחקים מאפייני `data-`:
+
+```html
+<script>window.BeinHashmashotConfig = { city: "jerusalem", siteName: "שם האתר" };</script>
+<script src="https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@v0.1.0/dist/bein-hashmashot.min.js"></script>
 ```
 
-גם עם תוסף מטמון (cache), המסך יופיע: הסקריפט רץ בדפדפן ולא תלוי בדף שנשמר במטמון.
+| בונה האתרים | איפה מדביקים |
+|---|---|
+| **Wix** | Settings ← Custom Code ← Add Custom Code. בוחרים All pages, ומיקום Head |
+| **Shopify** | Online Store ← Themes ← ⋯ ← Edit code ← `layout/theme.liquid`, מיד אחרי `<head>` |
+| **Webflow** | Site settings ← Custom code ← Head code, ואז Publish |
+| **Squarespace** | Settings ← Developer Tools ← Code Injection ← Header |
+| **Google Tag Manager** | תג Custom HTML עם הטריגר All Pages. נטען מעט מאוחר יותר, אבל עובד |
 
-**חסימה בשרת:** אם הדומיין עובר דרך Cloudflare, הוסיפו [Cloudflare Worker](#cloudflare-workers). הוא עובד מול כל סוג אתר, כולל וורדפרס.
+**חסימה בשרת** בבוני אתרים אפשרית דרך [Cloudflare Worker](#cloudflare-workers), אם הדומיין מנוהל ב-Cloudflare.
 
 ---
 
@@ -165,9 +187,9 @@ add_action('wp_head', function () {
 
 מתאים לכל אתר שהדומיין שלו מנוהל ב-Cloudflare (ה-DNS עם הענן הכתום).
 
-**1.** ב-Cloudflare: **Workers & Pages** ← **Create** ← **Create Worker** ← נותנים שם (למשל `shabbat-guard`) ← **Deploy** ← **Edit code**.
+**1.** ב-Cloudflare: **Workers & Pages** ← **Create** ← **Create Worker** ← נותנים שם (למשל `bein-hashmashot`) ← **Deploy** ← **Edit code**.
 
-**2.** מוחקים את הקוד שבעורך, ומדביקים במקומו את כל התוכן של [`dist/shabbat-guard-server.js`](https://cdn.jsdelivr.net/gh/esterlusti/shabbat-guard@v0.1.0/dist/shabbat-guard-server.js).
+**2.** מוחקים את הקוד שבעורך, ומדביקים במקומו את כל התוכן של [`dist/bein-hashmashot-server.js`](https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@v0.1.0/dist/bein-hashmashot-server.js).
 
 **3.** מוסיפים בסוף הקובץ:
 
@@ -183,19 +205,19 @@ export default {
 
 **4.** **Deploy**. אחר כך, בהגדרות ה-Worker: **Settings** ← **Domains & Routes** ← **Add** ← **Route**, למשל `example.com/*`, ובוחרים את הדומיין.
 
-מפתחים יכולים לעבוד גם עם wrangler: `npm install github:esterlusti/shabbat-guard#v0.1.0`, ואז `import { createServerGuard } from 'shabbat-guard/server'`. ראו [examples/cloudflare-worker](examples/cloudflare-worker/worker.js).
+מפתחים יכולים לעבוד גם עם wrangler: `npm install github:esterlusti/bein-hashmashot#v0.1.0`, ואז `import { createServerGuard } from 'bein-hashmashot/server'`. ראו [examples/cloudflare-worker](examples/cloudflare-worker/worker.js).
 
 ---
 
 ## Node / Express
 
 ```bash
-npm install github:esterlusti/shabbat-guard#v0.1.0
+npm install github:esterlusti/bein-hashmashot#v0.1.0
 ```
 
 ```js
 import express from 'express';
-import { expressMiddleware } from 'shabbat-guard/server';
+import { expressMiddleware } from 'bein-hashmashot/server';
 
 const app = express();
 app.use(expressMiddleware({ city: 'jerusalem', siteName: 'שם האתר', exclude: ['/webhooks'] }));
@@ -218,7 +240,7 @@ app.use(expressMiddleware({ city: 'jerusalem', siteName: 'שם האתר', exclud
 | `fonts` | גופן Bona Nova מ-Google Fonts | הגופן של מסך הסגירה. `false` משתמש בגופן העברי של המכשיר בלי לטעון דבר, או כתובת של קובץ CSS משלכם |
 | `syncUrl` | | (בדפדפן) כתובת באתר שלכם לבדיקת השעה מול השרת. ברירת המחדל: קובץ הסקריפט עצמו, אם הוא באתר שלכם, ואחרת הדף |
 | `exclude` | `[]` | (בשרת) נתיבים שנשארים פתוחים, כמחרוזת (התחלת נתיב) או RegExp |
-| `allowPreview` | `false` | (בשרת) תצוגה מקדימה של דף הסגירה מהשרת. `true` פותח אותה לכולם, ומחרוזת סודית דורשת `?shabbat-guard-preview=<הסוד>` |
+| `allowPreview` | `false` | (בשרת) תצוגה מקדימה של דף הסגירה מהשרת. `true` פותח אותה לכולם, ומחרוזת סודית דורשת `?bein-hashmashot-preview=<הסוד>` |
 | `keepCrawlerFilesOpen` | `true` | (בשרת) משאיר פתוחים את `/robots.txt` ו-`/.well-known/`. כש-`robots.txt` מחזיר שגיאה, גוגל מפסיק לסרוק את כל האתר |
 
 ברירות המחדל משאירות מרווח ביטחון נדיב לפני השבת ואחריה. **את מספר הדקות המדויק כדאי לקבוע לפי הוראת רב.**
@@ -233,12 +255,12 @@ app.use(expressMiddleware({ city: 'jerusalem', siteName: 'שם האתר', exclud
 
 ## בדיקה אחרי ההתקנה
 
-1. **מסך הסגירה:** פותחים כל דף באתר עם `?shabbat-guard-preview` בסוף הכתובת, למשל `https://example.com/?shabbat-guard-preview`. אמור להופיע מסך הסגירה.
+1. **מסך הסגירה:** פותחים כל דף באתר עם `?bein-hashmashot-preview` בסוף הכתובת, למשל `https://example.com/?bein-hashmashot-preview`. אמור להופיע מסך הסגירה.
 2. **האתר עובד כרגיל:** פותחים את אותו דף בלי התוספת. האתר אמור לעבוד כרגיל, ובכלי המפתחים (F12 ← Network) אין שום בקשה ל-Google Fonts.
 3. **החסימה בשרת:** מגדירים `allowPreview: 'מחרוזת-סודית'`, מעלים, ובודקים:
 
    ```bash
-   curl -I "https://example.com/?shabbat-guard-preview=מחרוזת-סודית"
+   curl -I "https://example.com/?bein-hashmashot-preview=מחרוזת-סודית"
    ```
 
    התשובה צריכה להתחיל ב-`HTTP/2 503` ולכלול `retry-after`. בלי המחרוזת התשובה רגילה (200).
@@ -259,7 +281,7 @@ app.use(expressMiddleware({ city: 'jerusalem', siteName: 'שם האתר', exclud
 הרכיב חוסם בקשות לאתר. משימות מתוזמנות בשרת, כמו שליחת מיילים אוטומטית, ממשיכות לרוץ. אפשר לעצור אותן בבדיקה פשוטה לפני שהן רצות:
 
 ```js
-import { getStatus } from 'shabbat-guard';
+import { getStatus } from 'bein-hashmashot';
 if (getStatus(Date.now(), { city: 'jerusalem' }).closed) return; // לא שולחים בשבת
 ```
 
@@ -284,11 +306,12 @@ npm run serve    # שרת לדפי הבדיקה בדפדפן: http://localhost:4
 - **מול Hebcal:** כל ימי החג בישראל בשנים 2024 עד 2040, ושעת השקיעה בכל יום של 2026 ו-2027 בירושלים, בחיפה, באילת ובצפת (בטווח של 2 דקות). הנתונים נלקחו מ-[Hebcal](https://www.hebcal.com/) ונשמרו ב-`test/fixtures`, כך שהבדיקות רצות בלי אינטרנט.
 - **לוח עברי:** ראש השנה מאומת מול לוח השנה העברי המובנה (`Intl`) לאורך 400 שנה, וכל ימי החג לאורך 300 שנה.
 - **מקרי קצה:** חג ביום שישי או ביום ראשון שצמוד לשבת, ראש השנה עם שבת (שלושה ימים), יום כיפור בשבת, מעבר לשעון קיץ ולשעון חורף, מעבר שנה, וטווחי הגדרות. בנוסף יש בדיקת עקביות כל 7 דקות לאורך שנתיים.
+- **וורדפרס:** חישוב הזמנים בתוסף (PHP) מושווה לספריית ה-JavaScript על יותר מ-15,000 זמנים, ב-PHP 8.2 שרץ בתוך Node (`@php-wasm/node`). את התוסף עצמו בדקנו על וורדפרס אמיתי עם WordPress Playground.
 - **בדפדפן:** `test/browser/*.html`. בעזרת `?fake-date=` ו-`?local-date=` בודקים שעון שגוי במחשב של הגולש, את ההגדרות, ואת הפתיחה מחדש.
 
 `dist/` נשמר במאגר כדי שאפשר יהיה להשתמש בו בלי לבנות. אחרי שינוי ב-`src/` מריצים `npm run build`. הבדיקות ב-GitHub מוודאות שהוא מעודכן.
 
-הצעות ותיקונים יתקבלו בשמחה: פתחו [issue](https://github.com/esterlusti/shabbat-guard/issues) או pull request.
+הצעות ותיקונים יתקבלו בשמחה: פתחו [issue](https://github.com/esterlusti/bein-hashmashot/issues) או pull request.
 
 ## רישיון
 
@@ -298,13 +321,20 @@ npm run serve    # שרת לדפי הבדיקה בדפדפן: http://localhost:4
 
 ## English
 
-`shabbat-guard` closes a website on Shabbat and on Jewish festivals (one day each, as kept in Israel), using the sunset times in Israel. Zero dependencies; the times are computed in the code itself.
+**Bein Hashmashot** ("twilight") closes a website on Shabbat and on Jewish festivals (one day each, as kept in Israel), using the sunset times in Israel. Zero runtime dependencies; the times are computed in the code itself.
 
-- **Server guard:** returns HTTP 503 with a Hebrew closed page and `Retry-After` (JSON for `/api/*`). It is built on the web-standard Request/Response, so it runs on Netlify Edge Functions, Cloudflare Workers, Next.js middleware/proxy, Deno and Bun. There is also an Express middleware.
-- **Browser overlay:** a twilight closed screen rendered in a shadow root. It checks the time against the server's clock and reopens the site by itself.
+**[Project site: live preview and an install-code generator →](https://esterlusti.github.io/bein-hashmashot/)**
+
+- **Any site:** one script tag gives the closed screen (a twilight sky, rendered in a shadow root). It checks the time against the server's clock and reopens the site by itself.
+- **WordPress:** a plugin with a settings screen, which also blocks on the server (503, including REST and admin-ajax).
+- **Server guard:** HTTP 503 with `Retry-After` and a Hebrew closed page (JSON for `/api/*`). Built on the web-standard Request/Response, so it runs on Netlify Edge Functions, Cloudflare Workers, Next.js middleware/proxy, Deno and Bun. There is also an Express middleware.
 
 Quick start:
-- **Browser:** `<script src="https://cdn.jsdelivr.net/gh/esterlusti/shabbat-guard@v0.1.0/dist/shabbat-guard.js" data-city="jerusalem"></script>`.
-- **Server:** `npm install github:esterlusti/shabbat-guard#v0.1.0`, then `createServerGuard(options).handle(request)` (returns `undefined` to let the request through). See the Hebrew sections above for step-by-step setups, and [examples/](examples).
 
-Tested against Hebcal data: every festival day 2024–2040, and daily sunsets in 2026–2027. MIT licensed.
+```html
+<script src="https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@v0.1.0/dist/bein-hashmashot.min.js" data-city="jerusalem"></script>
+```
+
+Server: `npm install github:esterlusti/bein-hashmashot#v0.1.0`, then `createServerGuard(options).handle(request)`. It returns `undefined` to let the request through.
+
+Tested against Hebcal data: every festival day 2024–2040, and daily sunsets in 2026–2027. The WordPress plugin's PHP is checked against the JavaScript on more than 15,000 times. MIT licensed.
