@@ -1,4 +1,4 @@
-/*! bein-hashmashot v0.1.0 | MIT License */
+/*! bein-hashmashot v0.1.1 | MIT License */
 // bein-hashmashot core — zero dependencies, runs in browsers, Node, Deno,
 // Netlify Edge and Cloudflare Workers.
 //

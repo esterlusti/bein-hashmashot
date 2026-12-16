@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 — 2026-12-17
+
+- Published to npm: `npm install bein-hashmashot`.
+- TypeScript types for `bein-hashmashot` and `bein-hashmashot/server`.
+- No change in behaviour.
+
 ## 0.1.0 — 2026-12-16
 
 First release.

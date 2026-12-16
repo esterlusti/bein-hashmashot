@@ -1,9 +1,18 @@
 {
   "name": "bein-hashmashot",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "בין השמשות: closes a website on Shabbat and Jewish festivals, by the times in Israel. One script tag, a WordPress plugin, and server-side blocking (Netlify Edge, Cloudflare Workers, Next.js, Express). Zero dependencies.",
   "type": "module",
   "license": "MIT",
+  "author": "bein-hashmashot contributors",
+  "homepage": "https://esterlusti.github.io/bein-hashmashot/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/esterlusti/bein-hashmashot.git"
+  },
+  "bugs": {
+    "url": "https://github.com/esterlusti/bein-hashmashot/issues"
+  },
   "keywords": [
     "shabbat",
     "sabbath",
@@ -18,11 +27,24 @@
     "nextjs",
     "middleware"
   ],
+  "main": "./src/core.js",
+  "types": "./src/core.d.ts",
   "exports": {
-    ".": "./src/core.js",
-    "./server": "./src/server.js",
-    "./browser": "./dist/bein-hashmashot.js"
+    ".": {
+      "types": "./src/core.d.ts",
+      "default": "./src/core.js"
+    },
+    "./server": {
+      "types": "./src/server.d.ts",
+      "default": "./src/server.js"
+    },
+    "./browser": "./dist/bein-hashmashot.js",
+    "./package.json": "./package.json"
   },
+  "sideEffects": [
+    "./dist/*",
+    "./src/browser.js"
+  ],
   "files": [
     "src",
     "dist",
@@ -34,18 +56,11 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.js",
-    "serve": "node scripts/serve-test.mjs"
+    "serve": "node scripts/serve-test.mjs",
+    "prepublishOnly": "npm run build && npm test"
   },
   "engines": {
     "node": ">=18"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/esterlusti/bein-hashmashot.git"
-  },
-  "homepage": "https://esterlusti.github.io/bein-hashmashot/",
-  "bugs": {
-    "url": "https://github.com/esterlusti/bein-hashmashot/issues"
   },
   "devDependencies": {
     "@php-wasm/node": "^3.1.71",

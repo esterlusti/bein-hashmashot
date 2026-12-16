@@ -3,7 +3,7 @@
  * Plugin Name:       בין השמשות — סגירת האתר בשבת ובחג
  * Plugin URI:        https://github.com/esterlusti/bein-hashmashot
  * Description:       סוגר את האתר בשבת ובחגים לפי הזמנים בישראל: מסך סגירה לגולשים, וקוד 503 לכל בקשה בזמן הסגירה. Closes the site on Shabbat and Jewish festivals, by the times in Israel.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            bein-hashmashot contributors
@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('BEIN_HASHMASHOT_VERSION', '0.1.0');
+define('BEIN_HASHMASHOT_VERSION', '0.1.1');
 define('BEIN_HASHMASHOT_OPTION', 'bein_hashmashot_options');
 
 require_once __DIR__ . '/includes/class-calc.php';

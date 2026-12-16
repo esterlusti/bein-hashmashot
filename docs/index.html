@@ -212,7 +212,7 @@
 <script>
 (function () {
   var BH = window.BeinHashmashot;
-  var VERSION = 'v0.1.0';
+  var VERSION = 'v0.1.1';
   var REPO = 'https://github.com/esterlusti/bein-hashmashot';
   var CDN = 'https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@' + VERSION + '/dist/';
   var ZIP = REPO + '/releases/download/' + VERSION + '/bein-hashmashot-wordpress.zip';
@@ -340,7 +340,7 @@
       Object.keys(oo).forEach(function (k) { attrs += ' data-' + kebab(k) + '="' + esc(oo[k]) + '"'; });
       var layout = 'import Script from "next/script";\n\n// app/layout.tsx, first thing inside <body>:\n<Script src="/bein-hashmashot.js" strategy="beforeInteractive"' + attrs + ' />';
       return ['Next.js (Vercel או כל אחסון)',
-        step('<p>התקינו:</p>' + code('npm install github:esterlusti/bein-hashmashot#' + VERSION)) +
+        step('<p>התקינו:</p>' + code('npm install bein-hashmashot')) +
         step('<p>צרו בתיקייה הראשית של הפרויקט (או ב-<code>src/</code>):</p>' + code(proxy, 'proxy.js')) +
         step('<p>העתיקו את <code>node_modules/bein-hashmashot/dist/bein-hashmashot.js</code> לתיקייה <code>public/</code>, והוסיפו ל-layout:</p>' + code(layout, 'app/layout.tsx')) +
         step('<p>בדקו עם <code>?bein-hashmashot-preview</code>.</p>')];
@@ -359,7 +359,7 @@
       var o = serverOptions(s, { exclude: ['/webhooks'] });
       var app = "import express from 'express';\nimport { expressMiddleware } from 'bein-hashmashot/server';\n\nconst app = express();\napp.use(expressMiddleware(" + jsObject(o, '') + "));\n// ...all other routes after this line\n";
       return ['Node / Express',
-        step('<p>התקינו:</p>' + code('npm install github:esterlusti/bein-hashmashot#' + VERSION)) +
+        step('<p>התקינו:</p>' + code('npm install bein-hashmashot')) +
         step('<p>הוסיפו לפני כל שאר הנתיבים:</p>' + code(app)) +
         step('<p>ובראש הדפים, את מסך הסגירה:</p>' + code(scriptTag(s)))];
     }

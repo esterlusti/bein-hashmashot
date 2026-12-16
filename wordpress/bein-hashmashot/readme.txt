@@ -4,7 +4,7 @@ Tags: shabbat, sabbath, jewish, israel, holidays
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -42,6 +42,9 @@ Open source: https://github.com/esterlusti/bein-hashmashot
 wp-cron ממשיך לרוץ. התוסף חוסם בקשות של גולשים, לא משימות ברקע.
 
 == Changelog ==
+
+= 0.1.1 =
+* ללא שינוי בהתנהגות. גרסה משותפת עם חבילת ה-npm.
 
 = 0.1.0 =
 * גרסה ראשונה.
