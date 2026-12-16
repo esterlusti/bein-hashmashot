@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>browser test — clock fix before the page is parsed</title>
+  <!-- The device clock says Shabbat (?local-date=...), the server says a weekday.
+       A slow script below keeps <body> from being parsed until after the clock
+       check has answered, so the fix lands before the overlay could be mounted.
+       Expected: no closed screen. -->
+  <script>
+    var wanted = new URLSearchParams(location.search).get('local-date');
+    if (wanted) {
+      var shift = Date.parse(wanted) - Date.now();
+      var realNow = Date.now.bind(Date);
+      Date.now = function () { return realNow() + shift; };
+    }
+  </script>
+  <script src="../../dist/bein-hashmashot.js"></script>
+  <script src="slow.js?delay=2000"></script>
+</head>
+<body><h1 id="content">תוכן האתר</h1></body>
+</html>

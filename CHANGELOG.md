@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.2 — 2026-12-17
+
+Fixes from a code review:
+
+- Browser: when the visitor's clock was wrong and the server's time arrived before the page finished parsing, the closed screen could stay stuck over the page on a weekday. The screen now shows only while the closure is on.
+- Browser: reopening after Shabbat schedules a single reload, not one per focus or tab switch.
+- Server: an `exclude` path given without a leading slash (`'api/hook'`) now matches.
+- `holidays: 0` and `'0'` turn the festivals off, as in the WordPress plugin.
+- WordPress: always-open paths work for sites installed in a subfolder; the closed page uses the same titles as the library on Yom Kippur and Rosh Hashana.
+
 ## 0.1.1 — 2026-12-17
 
 - Published to npm: `npm install bein-hashmashot`.

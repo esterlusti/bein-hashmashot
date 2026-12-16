@@ -128,3 +128,14 @@ test('the closed page reopens by the wall clock and can skip fonts', async () =>
     mock.timers.reset();
   }
 });
+
+test('an exclude path without a leading slash still matches', () => {
+  mock.timers.enable({ apis: ['Date'], now: SHABBAT });
+  try {
+    const g = createServerGuard({ exclude: ['api/payme/callback'] });
+    assert.equal(g.handle(new Request('https://example.com/api/payme/callback?x=1')), undefined);
+    assert.equal(g.handle(new Request('https://example.com/api/other')).status, 503);
+  } finally {
+    mock.timers.reset();
+  }
+});

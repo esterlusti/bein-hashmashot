@@ -4,7 +4,7 @@ Tags: shabbat, sabbath, jewish, israel, holidays
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -42,6 +42,11 @@ Open source: https://github.com/esterlusti/bein-hashmashot
 wp-cron ממשיך לרוץ. התוסף חוסם בקשות של גולשים, לא משימות ברקע.
 
 == Changelog ==
+
+= 0.1.2 =
+* מסך הסגירה לא נשאר תקוע כשהשעון במחשב של הגולש שגוי.
+* אתרים בתת-תיקייה: הנתיבים שנשארים פתוחים (כמו מפת האתר) עובדים.
+* כותרת דף הסגירה ביום הכיפורים ובראש השנה: "גמר חתימה טובה" ו"שנה טובה".
 
 = 0.1.1 =
 * ללא שינוי בהתנהגות. גרסה משותפת עם חבילת ה-npm.

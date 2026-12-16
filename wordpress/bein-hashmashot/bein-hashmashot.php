@@ -3,7 +3,7 @@
  * Plugin Name:       בין השמשות — סגירת האתר בשבת ובחג
  * Plugin URI:        https://github.com/esterlusti/bein-hashmashot
  * Description:       סוגר את האתר בשבת ובחגים לפי הזמנים בישראל: מסך סגירה לגולשים, וקוד 503 לכל בקשה בזמן הסגירה. Closes the site on Shabbat and Jewish festivals, by the times in Israel.
- * Version:           0.1.1
+ * Version:           0.1.2
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            bein-hashmashot contributors
@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('BEIN_HASHMASHOT_VERSION', '0.1.1');
+define('BEIN_HASHMASHOT_VERSION', '0.1.2');
 define('BEIN_HASHMASHOT_OPTION', 'bein_hashmashot_options');
 
 require_once __DIR__ . '/includes/class-calc.php';
@@ -136,6 +136,11 @@ add_action('init', function () {
         return;
     }
     $path = (string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    // WordPress in a subfolder (example.com/blog/): match paths from the site's root.
+    $home = rtrim((string) wp_parse_url(home_url('/'), PHP_URL_PATH), '/');
+    if ($home !== '' && strpos($path, $home . '/') === 0) {
+        $path = substr($path, strlen($home));
+    }
     if (bein_hashmashot_is_excluded($path, $o)) {
         return;
     }
@@ -188,7 +193,18 @@ function bein_hashmashot_send_closed(array $closure, array $o)
     header('Content-Type: text/html; charset=utf-8');
     $when = $closure['endsOnShabbat'] ? 'במוצאי שבת' : 'במוצאי החג, ' . Bein_Hashmashot_Calc::israel_date($closure['opensAt']) . ',';
     $reopen = 'נשוב לפעילות ' . $when . ' בשעה ' . Bein_Hashmashot_Calc::israel_time($closure['opensAt']) . '.';
-    $title = $o['title'] !== '' ? $o['title'] : ($closure['festivals'] ? 'חג שמח' : 'שבת שלום');
+    // Same titles as describeClosure() in the JavaScript library.
+    if ($o['title'] !== '') {
+        $title = $o['title'];
+    } elseif (in_array('יום הכיפורים', $closure['festivals'], true)) {
+        $title = 'גמר חתימה טובה';
+    } elseif (in_array('ראש השנה', $closure['festivals'], true)) {
+        $title = $closure['shabbat'] ? 'שבת שלום ושנה טובה' : 'שנה טובה';
+    } elseif ($closure['festivals']) {
+        $title = $closure['shabbat'] ? 'שבת שלום וחג שמח' : 'חג שמח';
+    } else {
+        $title = 'שבת שלום';
+    }
     $message = $o['message'] !== '' ? $o['message'] : 'האתר סגור ' . ($closure['shabbat'] && $closure['festivals'] ? 'בשבת ובחג' : ($closure['festivals'] ? 'בחג' : 'בשבת')) . '.';
     // The text below shows at once and without JavaScript; the script then
     // draws the full closed screen over it.

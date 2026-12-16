@@ -31,7 +31,7 @@ import {
 const PREVIEW_PARAM = 'bein-hashmashot-preview';
 const CHECK_EVERY_MS = 30000;
 
-const state = { guard: null, texts: {}, offset: 0, overlay: null, markup: null, timer: null, preview: false };
+const state = { guard: null, texts: {}, offset: 0, overlay: null, markup: null, timer: null, preview: false, reloading: false };
 
 function readScriptOptions(script) {
   if (!script) return {};
@@ -69,7 +69,9 @@ function ensureDocumentStyle() {
   style.textContent =
     'html.bh-on{overflow:hidden!important}' +
     `html.bh-on body>*:not(#${HOST_ID}){display:none!important}` +
-    `#${HOST_ID}{all:initial;position:fixed;inset:0;z-index:2147483647;display:block}`;
+    // The closed screen shows only while html has bh-on, whatever else happens.
+    `#${HOST_ID}{display:none!important}` +
+    `html.bh-on #${HOST_ID}{all:initial;position:fixed;inset:0;z-index:2147483647;display:block!important}`;
   (document.head || document.documentElement).appendChild(style);
   // Fonts have to be loaded by the document; the shadow root then uses them.
   const href = fontUrl(state.texts);
@@ -86,6 +88,8 @@ function show(status) {
   document.documentElement.classList.add('bh-on');
   const markup = renderClosedMarkup(status, state.texts);
   const mount = () => {
+    // The clock check may have called the closure off before the page was parsed.
+    if (!document.documentElement.classList.contains('bh-on')) return;
     if (!state.overlay) {
       // A shadow root keeps the site's own CSS away from the closed screen.
       const host = document.createElement('div');
@@ -126,9 +130,10 @@ function evaluate(afterClockFix = false) {
       // The visitor's own clock said "closed", the server's says "open": the
       // page underneath is the real, fresh page, so just uncover it.
       hide();
-    } else {
+    } else if (!state.reloading) {
       // Shabbat is over. Reload so the visitor gets a fresh page after the
       // long pause. A little jitter spreads the load of every open tab.
+      state.reloading = true;
       clearInterval(state.timer);
       setTimeout(() => location.reload(), Math.random() * 30000);
     }

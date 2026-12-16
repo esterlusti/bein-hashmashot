@@ -34,7 +34,7 @@
 
 הדרך הקלה ביותר: [באתר הפרויקט](https://esterlusti.github.io/bein-hashmashot/#setup) בוחרים את סוג האתר, העיר והזמנים, ומקבלים את ההוראות והקוד המדויקים להעתקה.
 
-הגרסה הנוכחית היא `v0.1.1`. הספרייה זמינה גם ב-[npm](https://www.npmjs.com/package/bein-hashmashot): `npm install bein-hashmashot`. בכל הדוגמאות למטה הקבצים מגיעים מ-[jsDelivr](https://www.jsdelivr.com/), שמגיש קבצים ישירות מ-GitHub. אפשר גם להוריד אותם מ[דף הגרסאות](https://github.com/esterlusti/bein-hashmashot/releases) ולשים אותם באתר עצמו.
+הגרסה הנוכחית היא `v0.1.2`. הספרייה זמינה גם ב-[npm](https://www.npmjs.com/package/bein-hashmashot): `npm install bein-hashmashot`. בכל הדוגמאות למטה הקבצים מגיעים מ-[jsDelivr](https://www.jsdelivr.com/), שמגיש קבצים ישירות מ-GitHub. אפשר גם להוריד אותם מ[דף הגרסאות](https://github.com/esterlusti/bein-hashmashot/releases) ולשים אותם באתר עצמו.
 
 ---
 
@@ -43,7 +43,7 @@
 מוסיפים שורה אחת, **כמה שיותר גבוה ב-`<head>`**, לפני סקריפטים אחרים:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@v0.1.1/dist/bein-hashmashot.min.js"
+<script src="https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@v0.1.2/dist/bein-hashmashot.min.js"
         data-city="jerusalem" data-site-name="שם האתר"></script>
 ```
 
@@ -77,14 +77,14 @@ Edge Function רצה לפני כל בקשה לאתר: לפני הקבצים הס
 ```bash
 mkdir -p netlify/edge-functions/bein-hashmashot
 curl -L -o netlify/edge-functions/bein-hashmashot/bein-hashmashot-server.js \
-  https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@v0.1.1/dist/bein-hashmashot-server.js
+  https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@v0.1.2/dist/bein-hashmashot-server.js
 ```
 
 ב-Windows (PowerShell):
 
 ```powershell
 New-Item -ItemType Directory -Force netlify/edge-functions/bein-hashmashot
-Invoke-WebRequest https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@v0.1.1/dist/bein-hashmashot-server.js -OutFile netlify/edge-functions/bein-hashmashot/bein-hashmashot-server.js
+Invoke-WebRequest https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@v0.1.2/dist/bein-hashmashot-server.js -OutFile netlify/edge-functions/bein-hashmashot/bein-hashmashot-server.js
 ```
 
 **2.** יוצרים לידו את הקובץ `netlify/edge-functions/bein-hashmashot/index.js`:
@@ -153,7 +153,7 @@ export const config = {
 
 תוסף עם מסך הגדרות. הוא מוסיף את מסך הסגירה וגם חוסם בשרת (503), כולל ה-REST API ו-admin-ajax.
 
-1. מורידים את [bein-hashmashot-wordpress.zip](https://github.com/esterlusti/bein-hashmashot/releases/download/v0.1.1/bein-hashmashot-wordpress.zip).
+1. מורידים את [bein-hashmashot-wordpress.zip](https://github.com/esterlusti/bein-hashmashot/releases/download/v0.1.2/bein-hashmashot-wordpress.zip).
 2. בלוח הבקרה: **תוספים ← הוספת תוסף ← העלאת תוסף**, בוחרים את הקובץ, **התקן עכשיו** ואז **הפעלה**.
 3. **הגדרות ← בין השמשות**: בוחרים עיר וזמנים ושומרים. בראש המסך מופיע מתי הסגירה הבאה, וקישור לתצוגה מקדימה.
 
@@ -168,7 +168,7 @@ export const config = {
 
 ```html
 <script>window.BeinHashmashotConfig = { city: "jerusalem", siteName: "שם האתר" };</script>
-<script src="https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@v0.1.1/dist/bein-hashmashot.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@v0.1.2/dist/bein-hashmashot.min.js"></script>
 ```
 
 | בונה האתרים | איפה מדביקים |
@@ -189,7 +189,7 @@ export const config = {
 
 **1.** ב-Cloudflare: **Workers & Pages** ← **Create** ← **Create Worker** ← נותנים שם (למשל `bein-hashmashot`) ← **Deploy** ← **Edit code**.
 
-**2.** מוחקים את הקוד שבעורך, ומדביקים במקומו את כל התוכן של [`dist/bein-hashmashot-server.js`](https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@v0.1.1/dist/bein-hashmashot-server.js).
+**2.** מוחקים את הקוד שבעורך, ומדביקים במקומו את כל התוכן של [`dist/bein-hashmashot-server.js`](https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@v0.1.2/dist/bein-hashmashot-server.js).
 
 **3.** מוסיפים בסוף הקובץ:
 
@@ -332,7 +332,7 @@ npm run serve    # שרת לדפי הבדיקה בדפדפן: http://localhost:4
 Quick start:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@v0.1.1/dist/bein-hashmashot.min.js" data-city="jerusalem"></script>
+<script src="https://cdn.jsdelivr.net/gh/esterlusti/bein-hashmashot@v0.1.2/dist/bein-hashmashot.min.js" data-city="jerusalem"></script>
 ```
 
 Server: `npm install bein-hashmashot`, then `createServerGuard(options).handle(request)`. It returns `undefined` to let the request through.

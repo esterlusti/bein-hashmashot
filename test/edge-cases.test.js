@@ -188,3 +188,8 @@ test('options out of range are refused instead of silently misbehaving', () => {
   assert.throws(() => resolveOptions({ latitude: 40.7, longitude: -74 }), /in Israel/);
   assert.doesNotThrow(() => resolveOptions({ latitude: 29.55, longitude: 34.95, closeBeforeSunset: 720, openAfterSunset: 0 }));
 });
+
+test('holidays: false, "false", 0 and "0" all turn the festivals off (as in the PHP port)', () => {
+  for (const v of [false, 'false', 0, '0']) assert.equal(resolveOptions({ holidays: v }).holidays, false, String(v));
+  for (const v of [true, 'true', 1, '1', undefined]) assert.equal(resolveOptions({ holidays: v }).holidays, true, String(v));
+});

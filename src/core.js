@@ -63,7 +63,7 @@ export function resolveOptions(options = {}) {
     longitude,
     closeBeforeSunset,
     openAfterSunset,
-    holidays: o.holidays !== false && o.holidays !== 'false',
+    holidays: ![false, 'false', 0, '0'].includes(o.holidays),
   };
 }
 

@@ -6,6 +6,7 @@
 //   ?fake-date=2026-12-19T10:00:00Z  the server's Date header says this time (also when
 //                                    the page that asks has it in its own address)
 //   ?fake-503                        answer with status 503
+//   ?delay=1500                      wait that many ms before answering (a slow file)
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -27,6 +28,8 @@ http
     const fake = url.searchParams.get('fake-date') || ref.get('fake-date');
     if (fake) res.setHeader('Date', new Date(fake).toUTCString());
     if (url.searchParams.has('fake-503')) res.statusCode = 503;
+    const delay = Number(url.searchParams.get('delay'));
+    if (delay > 0) await new Promise((r) => setTimeout(r, Math.min(delay, 10000)));
     try {
       const body = await readFile(file);
       res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');

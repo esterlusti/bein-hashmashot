@@ -22,7 +22,7 @@ const PREVIEW_PARAM = 'bein-hashmashot-preview';
 export function createServerGuard(options = {}) {
   const guard = createGuard(options);
   // A RegExp with the g or y flag keeps state between test() calls; copy it without them.
-  const exclude = (options.exclude || []).map((p) => (p instanceof RegExp ? new RegExp(p.source, p.flags.replace(/[gy]/g, '')) : String(p)));
+  const exclude = (options.exclude || []).map((p) => (p instanceof RegExp ? new RegExp(p.source, p.flags.replace(/[gy]/g, '')) : String(p).startsWith('/') ? String(p) : '/' + p));
   if (options.keepCrawlerFilesOpen !== false) exclude.push('/robots.txt', '/.well-known');
   const texts = { siteName: options.siteName, title: options.title, message: options.message, fonts: options.fonts };
   const allowPreview = options.allowPreview ?? false;

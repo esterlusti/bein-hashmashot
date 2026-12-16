@@ -1,6 +1,6 @@
 {
   "name": "bein-hashmashot",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "בין השמשות: closes a website on Shabbat and Jewish festivals, by the times in Israel. One script tag, a WordPress plugin, and server-side blocking (Netlify Edge, Cloudflare Workers, Next.js, Express). Zero dependencies.",
   "type": "module",
   "license": "MIT",
