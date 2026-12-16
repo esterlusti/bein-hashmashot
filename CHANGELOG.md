@@ -12,7 +12,7 @@ Fixes from a code review:
 
 ## 0.1.1 — 2026-12-17
 
-- Published to npm: `npm install bein-hashmashot`.
+- Ready for npm (not published there yet; install from GitHub meanwhile).
 - TypeScript types for `bein-hashmashot` and `bein-hashmashot/server`.
 - No change in behaviour.
 

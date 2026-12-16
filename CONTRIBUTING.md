@@ -1,8 +1,8 @@
-# תרומה לפרויקט
+# Contributing
 
-תודה שאתם רוצים לעזור! כל תיקון, הצעה או דיווח על תקלה יתקבלו בשמחה.
+Thank you for helping! Fixes, ideas and bug reports are all welcome.
 
-## איך מתחילים
+## Getting started
 
 ```bash
 git clone https://github.com/esterlusti/bein-hashmashot.git
@@ -11,26 +11,26 @@ npm install
 npm test
 ```
 
-## מבנה הפרויקט
+## Project layout
 
-| קובץ | מה יש בו |
+| Path | What's in it |
 |---|---|
-| `src/core.js` | חישוב השקיעה, הלוח העברי וחלונות הסגירה, ומסך הסגירה |
-| `src/server.js` | החסימה בשרת (Request/Response) ו-middleware ל-Express |
-| `src/browser.js` | מסך הסגירה בדפדפן |
-| `wordpress/bein-hashmashot/` | תוסף הוורדפרס. `includes/class-calc.php` הוא העתק של החישוב ב-PHP |
-| `docs/` | אתר הפרויקט (GitHub Pages) |
-| `dist/` | הקבצים הבנויים. **לא עורכים ידנית**, מריצים `npm run build` |
+| `src/core.js` | Sunset, the Hebrew calendar, closure windows, and the closed screen |
+| `src/server.js` | The server guard (web-standard Request/Response) and the Express middleware |
+| `src/browser.js` | The closed screen in the browser |
+| `wordpress/bein-hashmashot/` | The WordPress plugin. `includes/class-calc.php` is a PHP port of the calculation |
+| `docs/` | The project site (GitHub Pages) |
+| `dist/` | Built files. **Don't edit by hand**; run `npm run build` |
 
-## לפני שליחת Pull Request
+## Before opening a pull request
 
-1. `npm run build` אחרי כל שינוי ב-`src/`.
-2. `npm test`. כל הבדיקות חייבות לעבור.
-3. **שינוי בחישוב** ב-`src/core.js` צריך להיעשות גם ב-`wordpress/bein-hashmashot/includes/class-calc.php`. הבדיקה `test/php.test.js` משווה ביניהם.
-4. **שינוי במסך הסגירה:** בדקו אותו בדפדפן עם `npm run serve` ו-`?bein-hashmashot-preview`, גם במסך של טלפון.
+1. Run `npm run build` after any change in `src/`.
+2. Run `npm test`. Every test must pass.
+3. **A change to the calculation** in `src/core.js` must also be made in `wordpress/bein-hashmashot/includes/class-calc.php`. `test/php.test.js` compares the two.
+4. **A change to the closed screen:** check it in a browser with `npm run serve` and `?bein-hashmashot-preview`, on a phone-sized screen too.
 
-## עקרונות
+## Principles
 
-- **אין תלויות בזמן ריצה.** הספרייה צריכה לרוץ בכל מקום, מדפדפן ועד Edge Function.
-- **בספק, לא סוגרים.** הגדרות שגויות לא יסגרו אתר בטעות ביום חול.
-- **הזמנים הם לסגירת אתר, לא פסק הלכה.** את הדקות קובעים בעלי האתר לפי הוראת רב.
+- **No runtime dependencies.** The library has to run everywhere, from a browser to an edge function.
+- **When in doubt, stay open.** Bad settings must never close a site on a weekday by mistake.
+- **The times close a website; they are not a halachic ruling.** Site owners set the minutes according to their rabbi's guidance.
